@@ -140,3 +140,9 @@ resend:
   api-key: ${RESEND_API_KEY}
   from-email: ${EMAIL_FROM}
   from-name: ${EMAIL_FROM_NAME}
+
+# Tam tat kiem tra ket noi Gmail trong health check (MAIL_PASSWORD hien khong hop le)
+management:
+  health:
+    mail:
+      enabled: false
