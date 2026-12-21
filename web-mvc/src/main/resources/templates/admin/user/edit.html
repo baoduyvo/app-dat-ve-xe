@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Edit User</title></head>
+<section>
+
+  <div class="card">
+    <div class="card-header">
+      <h5 class="mb-0">Edit User</h5>
+    </div>
+    <div class="card-body">
+      <form>
+        <div class="row g-3">
+          <div class="col-md-6">
+  <label class="form-label">Username</label>
+  <input type="text" class="form-control" placeholder="username">
+</div>
+<div class="col-md-6">
+  <label class="form-label">Email</label>
+  <input type="email" class="form-control" placeholder="email@example.com">
+</div>
+<div class="col-md-6">
+  <label class="form-label">Phone</label>
+  <input type="text" class="form-control" placeholder="090...">
+</div>
+<div class="col-md-6">
+  <label class="form-label">Status</label>
+  <select class="form-select">
+    <option selected>ACTIVE</option>
+<option>INACTIVE</option>
+<option>BANNED</option>
+  </select>
+</div>
+<div class="col-12">
+  <label class="form-label">Note</label>
+  <textarea class="form-control" rows="3" placeholder="Optional note"></textarea>
+</div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          <button type="button" class="btn btn-primary">Update</button>
+          <a class="btn btn-outline-secondary" th:href="@{/admin/users}">Back</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</section>
+</html>

@@ -1,0 +1,17 @@
+${AnsiColor.BLUE}N::::::::N         N::::::N  H:::::::::H  H::::::::H    OOOOOOOOOOO     M:::::::::M              M:::::::::M  111111111111
+${AnsiColor.BLUE}N:::::::::N        N::::::N  H:::::::::H  H::::::::H   OO:::::::::OO    M::::::::::M            M::::::::::M  11::::::::11
+${AnsiColor.BLUE}N::::::::::N       N::::::N  HHH:::::::H  H::::::HHH  O::::::O::::::O   M:::::::::::M          M:::::::::::M  11::::::::11
+${AnsiColor.BLUE}N:::::::::::N      N::::::N    H::::::H   H::::::H   O::::::O O::::::O  M::::::::::::M        M::::::::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N::::::N     N::::::N    H::::::H   H::::::H   O:::::O   O:::::O  M::::::::M::::M      M::::M::::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N N:::::N    N::::::N    H::::::H   H::::::H   O:::::O   O:::::O  M:::::::M M::::M    M::::M M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N  N:::::N   N::::::N    H::::::HHHHH::::::H   O:::::O   O:::::O  M:::::::M  M::::M  M::::M  M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N   N:::::N  N::::::N    H:::::::::::::::::H   O:::::O   O:::::O  M:::::::M   M::::MM::::M   M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N    N:::::N N::::::N    H::::::HHHHH::::::H   O:::::O   O:::::O  M:::::::M    M::::::::M    M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N     N:::::N:::::::N    H::::::H   H::::::H   O:::::O   O:::::O  M:::::::M                  M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N      N::::::::::::N    H::::::H   H::::::H   O:::::O   O:::::O  M:::::::M                  M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N       N:::::::::::N    H::::::H   H::::::H   O::::::O O::::::O  M:::::::M                  M:::::::M    1::::::1
+${AnsiColor.BLUE}N:::::N        N::::::::::N  HHH:::::::H  H::::::HHH  O::::::O:::"::O   M:::::::M                  M:::::::M  11::::::::11
+${AnsiColor.BLUE}N:::::N         N:::::::::N  H:::::::::H  H::::::::H   OO:::::::::OO    M:::::::M                  M:::::::M  11::::::::11
+${AnsiColor.BLUE}N:::::::N        N::::::::N  H:::::::::H  H::::::::H    OOOOOOOOOOO     M:::::::M                  M:::::::M  111111111111
+
+${AnsiColor.BLUE}:: ${spring.application.name} :: ${AnsiColor.BLUE}${spring-boot.formatted-version}

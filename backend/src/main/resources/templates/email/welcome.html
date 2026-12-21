@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to VeXeViet!</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f2f6fc;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo h1 {
+            color: #1976D2;
+            margin: 0;
+            font-size: 32px;
+        }
+        .logo span {
+            font-size: 40px;
+        }
+        h2 {
+            color: #1F2937;
+            margin-bottom: 20px;
+        }
+        .button {
+            display: inline-block;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #1976D2 0%, #0D47A1 100%);
+            color: white !important;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 24px 0;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 6px rgba(25, 118, 210, 0.4);
+            transition: all 0.3s ease;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(25, 118, 210, 0.5);
+        }
+        .info-box {
+            background-color: #E3F2FD;
+            border-left: 4px solid #1976D2;
+            padding: 16px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #E5E7EB;
+            font-size: 13px;
+            color: #6B7280;
+            text-align: center;
+        }
+        .footer a {
+            color: #1976D2;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <h1><span>🚌</span> VeXeViet</h1>
+    </div>
+
+    <h2>Chào mừng, <span th:text="${fullName}">User</span>! 🎉</h2>
+
+    <p>Email của bạn đã được xác thực thành công. Tài khoản <strong>VeXeViet</strong> của bạn đã sẵn sàng sử dụng.</p>
+
+    <div class="info-box">
+        <strong>Bạn có thể bắt đầu với các bước sau:</strong>
+        <ol style="margin: 10px 0; padding-left: 20px;">
+            <li>Tìm kiếm tuyến xe và nhà xe phù hợp</li>
+            <li>Đặt vé nhanh chóng, an toàn</li>
+            <li>Quản lý lịch trình và vé đã mua</li>
+            <li>Trải nghiệm hệ thống đặt vé thông minh</li>
+        </ol>
+    </div>
+
+    <p>Nhấn nút bên dưới để đăng nhập và bắt đầu:</p>
+
+    <div style="text-align: center;">
+        <a th:href="${loginUrl}" class="button">🚌 Đi tới Trang chủ</a>
+    </div>
+
+    <p>Nếu nút không hoạt động, bạn có thể mở liên kết sau trong trình duyệt:</p>
+    <div style="background-color: #F9FAFB; padding: 12px; border-radius: 6px; margin: 16px 0; word-break: break-all; border: 1px solid #E5E7EB; font-family: 'Courier New', monospace; font-size: 13px;">
+        <a th:href="${loginUrl}" th:text="${loginUrl}" style="color: #1976D2;">login link</a>
+    </div>
+
+    <p>Chúc bạn có trải nghiệm đặt vé thuận tiện cùng VeXeViet! 🚌</p>
+
+    <div class="footer">
+        <p><strong>VeXeViet</strong> - Nền tảng đặt vé xe thông minh</p>
+        <p>© 2026 VeXeViet. All rights reserved.</p>
+        <p>Cần hỗ trợ? Liên hệ <a href="mailto:support@vexeviet.vn">support@vexeviet.vn</a></p>
+        <p style="margin-top: 12px; font-size: 12px;">
+            Đây là email tự động, vui lòng không trả lời trực tiếp.
+        </p>
+    </div>
+</div>
+</body>
+</html>

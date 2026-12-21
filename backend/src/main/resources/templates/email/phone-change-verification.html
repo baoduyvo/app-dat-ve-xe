@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác thực số điện thoại - VeXeViet</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial;
+            line-height: 1.6;
+            color: #333;
+            background: #f2f6fc;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h2 {
+            color: #1976D2;
+        }
+
+        .otp {
+            display: inline-block;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            padding: 20px 0;
+            margin: 20px 0;
+            background: rgba(25, 118, 210, 0.1);
+            border-radius: 8px;
+            color: #1976D2;
+        }
+
+        p {
+            font-size: 16px;
+        }
+
+        .brand {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #1976D2;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>Xin chào <span th:text="${fullName}">User</span>! 👋</h2>
+
+    <p>Bạn đã yêu cầu xác thực số điện thoại cho tài khoản <strong>VeXeViet</strong>.
+        Vui lòng nhập mã OTP bên dưới để hoàn tất:</p>
+
+    <div class="otp" th:text="${verificationCode}">123456</div>
+
+    <p>Mã này sẽ hết hạn sau <span th:text="${expiryMinutes}">15</span> phút.</p>
+
+    <p>Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.</p>
+
+    <div class="brand">VeXeViet ©</div>
+</div>
+</body>
+
+</html>

@@ -1,0 +1,197 @@
+{
+  "splash_app_name": "VeXeViet",
+  "splash_tagline": "Smart bus ticket booking nationwide",
+
+  "onboarding_title_1": "Easy ticket booking",
+  "onboarding_subtitle_1": "Search, choose your seat, and pay in just a few simple steps.",
+
+  "onboarding_title_2": "Smart ticket management",
+  "onboarding_subtitle_2": "Track schedules, trip history, and electronic tickets anytime, anywhere.",
+
+  "onboarding_title_3": "Nationwide connectivity",
+  "onboarding_subtitle_3": "Hundreds of trusted bus operators across Vietnam for fast booking.",
+
+  "onboarding_continue": "Continue",
+  "onboarding_start_now": "Get started",
+
+  "login_welcome_title": "Welcome to VeXeViet",
+  "login_welcome_subtitle": "Sign in to continue booking your tickets",
+
+  "login_email": "Email",
+  "login_email_hint": "example@gmail.com",
+  "login_email_required": "Please enter your email",
+  "login_email_invalid": "Invalid email address",
+
+  "login_password": "Password",
+  "login_password_required": "Please enter your password",
+  "login_password_min_length": "Minimum 6 characters",
+
+  "login_forgot_password": "Forgot password?",
+  "login_button": "Login",
+
+  "login_failed_title": "Login failed",
+  "login_retry": "Try again",
+
+  "login_biometric_enabled_success": "Biometric login enabled",
+
+  "login_no_account": "Don’t have an account?",
+  "login_register_now": "Register now",
+
+  "biometric_setup_title": "Enable {biometric} login?",
+  "biometric_setup_description": "Sign in faster and more securely next time without entering your password",
+
+  "biometric_setup_benefit_fast": "Login with just one tap",
+  "biometric_setup_benefit_secure": "High security with {biometric}",
+  "biometric_setup_benefit_encrypted": "Your data is securely encrypted",
+
+  "biometric_setup_later": "Maybe later",
+  "biometric_setup_enable_now": "Enable now",
+
+  "biometric_setup_note": "You can change this later in Settings",
+
+  "biometric_face_id": "Face ID",
+  "biometric_fingerprint": "Fingerprint",
+  "biometric_generic": "Biometric",
+
+  "login_google_failed_title": "Login failed",
+
+  "login_with_google": "Sign in with Google",
+  "login_or": "OR",
+
+    "register_title": "Create account",
+
+  "register_email": "Email",
+  "register_email_hint": "example@gmail.com",
+  "register_email_required": "Please enter your email",
+  "register_email_invalid": "Invalid email address",
+
+  "register_password": "Password",
+  "register_password_required": "Please enter your password",
+  "register_password_min_length": "Minimum 6 characters",
+
+  "register_confirm_password": "Confirm password",
+  "register_confirm_password_hint": "Re-enter password",
+  "register_confirm_password_not_match": "Passwords do not match",
+
+  "register_full_name": "Full name",
+  "register_full_name_hint": "John Doe",
+  "register_full_name_required": "Please enter your full name",
+
+  "register_phone": "Phone number",
+  "register_phone_hint": "0123456789",
+  "register_phone_required": "Please enter your phone number",
+
+  "register_button": "Register",
+
+  "register_failed_title": "Registration failed",
+  "register_retry": "Try again",
+
+  "register_have_account": "Already have an account?",
+  "register_login_now": "Login",
+
+  "verify_email_title": "Verify Email",
+  "verify_email_enter_otp": "Enter OTP",
+  "verify_email_otp_sent": "The OTP has been sent to your email",
+
+  "verify_email_success": "Email verified successfully!",
+  "verify_email_failed_title": "Verification failed",
+
+  "verify_email_button": "Verify",
+
+  "verify_email_otp_required": "Please enter OTP",
+  "verify_email_otp_invalid": "OTP must be 6 digits",
+
+  "verify_email_not_received": "Didn't receive the code?",
+  "verify_email_resend": "Resend",
+
+  "verify_email_not_found": "Email not found",
+  "verify_email_resend_success": "OTP has been resent. Please check your email!",
+  "verify_email_resend_failed": "Resend failed: {error}",
+
+  "verify_email_enter_otp_description": "The OTP has been sent to your email",
+  "verify_email_enter_otp_error": "OTP must be 6 digits",
+
+  "forgot_password_title": "Forgot Password",
+  "forgot_password_description": "Enter your registered email. We will send an OTP to reset your password.",
+  "forgot_password_send_otp": "Send OTP",
+  "forgot_password_otp_sent": "The OTP has been sent to your email",
+  "forgot_password_failed_title": "Request Failed",
+
+  "common_email": "Email",
+  "common_email_hint": "example@gmail.com",
+  "common_email_required": "Please enter your email",
+  "common_email_invalid": "Invalid email address",
+  "common_retry": "Retry",
+
+  "reset_password_title": "Reset Password",
+  "reset_password_create_new": "Create New Password",
+  "reset_password_rule": "Password must be at least 8 characters",
+
+  "reset_password_new_password": "New Password",
+  "reset_password_new_required": "Please enter a new password",
+  "reset_password_new_length": "Password must be at least 6 characters",
+
+  "reset_password_confirm_password": "Confirm Password",
+  "reset_password_confirm_required": "Please confirm your password",
+  "reset_password_mismatch": "Passwords do not match",
+
+  "reset_password_submit": "Reset Password",
+
+  "reset_password_invalid_token": "Invalid reset token",
+
+  "reset_password_success_title": "Success",
+  "reset_password_success_description": "Your password has been reset successfully!",
+
+  "reset_password_failed_title": "Password Reset Failed",
+
+  "common_login": "Login",
+
+  "verify_otp_title": "Verify OTP",
+  "enter_otp_title": "Enter OTP",
+  "enter_otp_desc": "The verification code has been sent to your email.\nPlease check your inbox.",
+  "otp_empty_error": "Please enter the OTP code",
+  "otp_length_error": "OTP must be 6 digits",
+  "verify_button": "Verify",
+  "verify_success": "Verification successful!",
+  "verify_failed_title": "Verification failed",
+
+  "home_where_to_go": "Where would you like to go today?",
+  "home_promo_title": "February Promotion 🎉",
+  "home_promo_desc": "Get 10% off for all North–South routes!",
+  "home_popular_trips": "Popular trips",
+  "home_popular_load_failed": "Failed to load popular trips",
+  "home_popular_empty": "No popular trips available",
+  "home_booking_count": "bookings",
+
+   "trip_search_title": "Search trips",
+
+   "pickup_dropoff_title": "Pickup & Drop-off",
+  "pickup_point_title": "Pickup point",
+  "dropoff_point_title": "Drop-off point",
+  "no_pickup_dropoff": "No pickup or drop-off points available",
+  "continue": "Continue",
+  "seat_count": "seats",
+
+  "trip_detail_title": "Trip details",
+  "cancel_hold_seats": "Cancel seat hold",
+  "hold_seat_limit_error": "You can hold a maximum of 10 seats",
+  "hold_seat_error": "Error holding seats: {error}",
+  "hold_time_error": "Error calculating seat hold time",
+  "release_seat_error": "Error releasing seats: {error}",
+  "release_seat_title": "Cancel seat hold",
+  "release_seat_confirm": "Are you sure you want to cancel {count} selected seats?",
+  "no": "No",
+  "cancel": "Cancel",
+  "operator_default": "Bus operator",
+  "trip_time_info": "Time: {time} ({duration})",
+  "trip_vehicle_type": "Type: {type}",
+  "hold_notice": "By pressing “Confirm”, your seats will be held for up to 15 minutes. After that, they will be automatically released.",
+  "total": "Total",
+  "confirm": "Confirm",
+  "trip_detail_operator": "Bus operator",
+  "trip_detail_time": "Time",
+  "trip_detail_type": "Vehicle type",
+  "trip_detail_note": "By pressing “Confirm”, your seats will be held for up to 15 minutes. After that, they will be automatically released.",
+  "trip_detail_total": "Total",
+  "trip_detail_confirm": "Confirm"
+}

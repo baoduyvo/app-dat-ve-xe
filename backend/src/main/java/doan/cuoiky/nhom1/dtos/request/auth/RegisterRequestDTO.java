@@ -1,0 +1,35 @@
+package doan.cuoiky.nhom1.dtos.request.auth;
+
+import doan.cuoiky.nhom1.shared.constant.RegexPattern;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class RegisterRequestDTO {
+
+  @NotBlank(message = "${email.required}")
+  @Email(message = "${email.invalid}")
+  private String email;
+
+  @NotBlank(message = "${password.required}")
+  @Pattern(regexp = RegexPattern.PASSWORD, message = "${password.invalid}")
+  private String password;
+
+  @NotBlank(message = "${fullName.required}")
+  private String fullName;
+
+  @NotBlank(message = "${phone.required}}")
+  @Pattern(regexp = RegexPattern.PHONE, message = "${phone.invalid}")
+  private String phoneNumber;
+
+  @NotBlank(message = "${confirmPassword.required}")
+  private String confirmPassword;
+}

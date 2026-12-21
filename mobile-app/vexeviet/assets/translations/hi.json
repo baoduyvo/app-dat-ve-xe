@@ -1,0 +1,197 @@
+{
+  "splash_app_name": "VeXeViet",
+  "splash_tagline": "पूरे देश में स्मार्ट बस टिकट बुकिंग",
+
+  "onboarding_title_1": "आसान बस टिकट बुकिंग",
+  "onboarding_subtitle_1": "कुछ आसान चरणों में खोजें, सीट चुनें और भुगतान करें।",
+
+  "onboarding_title_2": "स्मार्ट टिकट प्रबंधन",
+  "onboarding_subtitle_2": "यात्रा कार्यक्रम, यात्रा इतिहास और ई-टिकट कभी भी देखें।",
+
+  "onboarding_title_3": "देशभर में कनेक्टिविटी",
+  "onboarding_subtitle_3": "वियतनाम भर में सैकड़ों विश्वसनीय बस ऑपरेटरों के साथ तेज़ बुकिंग।",
+
+  "onboarding_continue": "जारी रखें",
+  "onboarding_start_now": "शुरू करें",
+
+  "login_welcome_title": "VeXeViet में आपका स्वागत है",
+  "login_welcome_subtitle": "अपने टिकट बुक करना जारी रखने के लिए लॉग इन करें",
+
+  "login_email": "ईमेल",
+  "login_email_hint": "example@gmail.com",
+  "login_email_required": "कृपया अपना ईमेल दर्ज करें",
+  "login_email_invalid": "अमान्य ईमेल पता",
+
+  "login_password": "पासवर्ड",
+  "login_password_required": "कृपया अपना पासवर्ड दर्ज करें",
+  "login_password_min_length": "न्यूनतम 6 अक्षर",
+
+  "login_forgot_password": "पासवर्ड भूल गए?",
+  "login_button": "लॉग इन करें",
+
+  "login_failed_title": "लॉग इन विफल",
+  "login_retry": "पुनः प्रयास करें",
+
+  "login_biometric_enabled_success": "बायोमेट्रिक लॉगिन सक्षम किया गया",
+
+  "login_no_account": "खाता नहीं है?",
+  "login_register_now": "अभी रजिस्टर करें",
+
+  "biometric_setup_title": "{biometric} लॉगिन सक्षम करें?",
+  "biometric_setup_description": "अगली बार बिना पासवर्ड डाले तेज़ और सुरक्षित लॉगिन करें",
+
+  "biometric_setup_benefit_fast": "सिर्फ एक टैप में लॉगिन",
+  "biometric_setup_benefit_secure": "{biometric} के साथ उच्च सुरक्षा",
+  "biometric_setup_benefit_encrypted": "आपकी जानकारी सुरक्षित रूप से एन्क्रिप्ट की जाती है",
+
+  "biometric_setup_later": "बाद में",
+  "biometric_setup_enable_now": "अभी सक्षम करें",
+
+  "biometric_setup_note": "आप इसे बाद में सेटिंग्स में बदल सकते हैं",
+
+  "biometric_face_id": "Face ID",
+  "biometric_fingerprint": "फिंगरप्रिंट",
+  "biometric_generic": "बायोमेट्रिक",
+
+  "login_google_failed_title": "लॉगिन विफल",
+
+  "login_with_google": "Google के साथ लॉगिन करें",
+  "login_or": "या",
+
+  "register_title": "खाता बनाएँ",
+
+  "register_email": "ईमेल",
+  "register_email_hint": "example@gmail.com",
+  "register_email_required": "कृपया ईमेल दर्ज करें",
+  "register_email_invalid": "अमान्य ईमेल पता",
+
+  "register_password": "पासवर्ड",
+  "register_password_required": "कृपया पासवर्ड दर्ज करें",
+  "register_password_min_length": "न्यूनतम 6 अक्षर",
+
+  "register_confirm_password": "पासवर्ड की पुष्टि करें",
+  "register_confirm_password_hint": "पासवर्ड फिर से दर्ज करें",
+  "register_confirm_password_not_match": "पासवर्ड मेल नहीं खाते",
+
+  "register_full_name": "पूरा नाम",
+  "register_full_name_hint": "Rahul Kumar",
+  "register_full_name_required": "कृपया पूरा नाम दर्ज करें",
+
+  "register_phone": "फोन नंबर",
+  "register_phone_hint": "0123456789",
+  "register_phone_required": "कृपया फोन नंबर दर्ज करें",
+
+  "register_button": "रजिस्टर करें",
+
+  "register_failed_title": "रजिस्ट्रेशन विफल",
+  "register_retry": "पुनः प्रयास करें",
+
+  "register_have_account": "पहले से खाता है?",
+  "register_login_now": "लॉगिन करें",
+
+  "verify_email_title": "ईमेल सत्यापन",
+  "verify_email_enter_otp": "OTP दर्ज करें",
+  "verify_email_otp_sent": "OTP आपके ईमेल पर भेज दिया गया है",
+
+  "verify_email_success": "ईमेल सफलतापूर्वक सत्यापित हो गया!",
+  "verify_email_failed_title": "सत्यापन विफल",
+
+  "verify_email_button": "सत्यापित करें",
+
+  "verify_email_otp_required": "कृपया OTP दर्ज करें",
+  "verify_email_otp_invalid": "OTP 6 अंकों का होना चाहिए",
+
+  "verify_email_not_received": "कोड प्राप्त नहीं हुआ?",
+  "verify_email_resend": "पुनः भेजें",
+
+  "verify_email_not_found": "ईमेल नहीं मिला",
+  "verify_email_resend_success": "OTP फिर से भेज दिया गया है। कृपया अपना ईमेल जांचें!",
+  "verify_email_resend_failed": "पुनः भेजने में विफल: {error}",
+
+  "verify_email_enter_otp_description": "OTP आपके ईमेल पर भेज दिया गया है",
+  "verify_email_enter_otp_error": "OTP 6 अंकों का होना चाहिए",
+
+  "forgot_password_title": "पासवर्ड भूल गए",
+  "forgot_password_description": "अपना पंजीकृत ईमेल दर्ज करें। हम पासवर्ड रीसेट करने के लिए OTP भेजेंगे।",
+  "forgot_password_send_otp": "OTP भेजें",
+  "forgot_password_otp_sent": "OTP आपके ईमेल पर भेज दिया गया है",
+  "forgot_password_failed_title": "अनुरोध विफल",
+
+  "common_email": "ईमेल",
+  "common_email_hint": "example@gmail.com",
+  "common_email_required": "कृपया ईमेल दर्ज करें",
+  "common_email_invalid": "अमान्य ईमेल पता",
+  "common_retry": "पुनः प्रयास करें",
+
+  "reset_password_title": "पासवर्ड रीसेट करें",
+  "reset_password_create_new": "नया पासवर्ड बनाएँ",
+  "reset_password_rule": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए",
+
+  "reset_password_new_password": "नया पासवर्ड",
+  "reset_password_new_required": "कृपया नया पासवर्ड दर्ज करें",
+  "reset_password_new_length": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
+
+  "reset_password_confirm_password": "पासवर्ड की पुष्टि करें",
+  "reset_password_confirm_required": "कृपया पासवर्ड की पुष्टि करें",
+  "reset_password_mismatch": "पासवर्ड मेल नहीं खाते",
+
+  "reset_password_submit": "पासवर्ड रीसेट करें",
+
+  "reset_password_invalid_token": "अमान्य रीसेट टोकन",
+
+  "reset_password_success_title": "सफल",
+  "reset_password_success_description": "आपका पासवर्ड सफलतापूर्वक रीसेट हो गया है!",
+
+  "reset_password_failed_title": "पासवर्ड रीसेट विफल",
+
+  "common_login": "लॉगिन",
+
+  "verify_otp_title": "OTP सत्यापित करें",
+  "enter_otp_title": "OTP दर्ज करें",
+  "enter_otp_desc": "सत्यापन कोड आपके ईमेल पर भेज दिया गया है।\nकृपया अपना इनबॉक्स जांचें।",
+  "otp_empty_error": "कृपया OTP दर्ज करें",
+  "otp_length_error": "OTP 6 अंकों का होना चाहिए",
+  "verify_button": "सत्यापित करें",
+  "verify_success": "सत्यापन सफल!",
+  "verify_failed_title": "सत्यापन विफल",
+
+  "home_where_to_go": "आज आप कहाँ जाना चाहते हैं?",
+  "home_promo_title": "फ़रवरी ऑफ़र 🎉",
+  "home_promo_desc": "सभी उत्तर–दक्षिण मार्गों पर 10% की छूट!",
+  "home_popular_trips": "लोकप्रिय यात्राएँ",
+  "home_popular_load_failed": "लोकप्रिय यात्राएँ लोड नहीं हो सकीं",
+  "home_popular_empty": "कोई लोकप्रिय यात्रा उपलब्ध नहीं है",
+  "home_booking_count": "बुकिंग",
+
+  "trip_search_title": "यात्रा खोजें",
+
+  "pickup_dropoff_title": "पिकअप और ड्रॉप-ऑफ",
+  "pickup_point_title": "पिकअप स्थान",
+  "dropoff_point_title": "ड्रॉप-ऑफ स्थान",
+  "no_pickup_dropoff": "कोई पिकअप या ड्रॉप-ऑफ उपलब्ध नहीं है",
+  "continue": "जारी रखें",
+  "seat_count": "सीटें",
+
+   "trip_detail_title": "यात्रा विवरण",
+  "cancel_hold_seats": "सीट होल्ड रद्द करें",
+  "hold_seat_limit_error": "आप अधिकतम 10 सीटें ही होल्ड कर सकते हैं",
+  "hold_seat_error": "सीट होल्ड करने में त्रुटि: {error}",
+  "hold_time_error": "सीट होल्ड समय की गणना में त्रुटि",
+  "release_seat_error": "सीट रद्द करने में त्रुटि: {error}",
+  "release_seat_title": "सीट होल्ड रद्द करें",
+  "release_seat_confirm": "क्या आप {count} चयनित सीटों को रद्द करना चाहते हैं?",
+  "no": "नहीं",
+  "cancel": "रद्द करें",
+  "operator_default": "बस ऑपरेटर",
+  "trip_time_info": "समय: {time} ({duration})",
+  "trip_vehicle_type": "प्रकार: {type}",
+  "hold_notice": "“पुष्टि करें” दबाने पर आपकी सीटें अधिकतम 15 मिनट के लिए होल्ड रहेंगी। इसके बाद उन्हें स्वतः रद्द कर दिया जाएगा।",
+  "total": "कुल",
+  "confirm": "पुष्टि करें",
+  "trip_detail_operator": "बस ऑपरेटर",
+  "trip_detail_time": "समय",
+  "trip_detail_type": "वाहन का प्रकार",
+  "trip_detail_note": "“पुष्टि करें” दबाने पर आपकी सीटें अधिकतम 15 मिनट के लिए होल्ड रहेंगी। इसके बाद उन्हें स्वतः रद्द कर दिया जाएगा।",
+  "trip_detail_total": "कुल",
+  "trip_detail_confirm": "पुष्टि करें"
+}

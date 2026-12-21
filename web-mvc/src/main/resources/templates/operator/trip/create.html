@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{operator/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Create Route</title></head>
+<section>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Create Route</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/operator/trips/create}"
+                  method="post"
+                  th:object="${form}">
+
+                <div class="row g-3">
+
+                    <!-- Trip Code -->
+                    <div class="col-md-6">
+                        <label class="form-label">Trip Code</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{tripCode}"
+                               placeholder="TRIP001">
+                    </div>
+
+                    <!-- Base Price -->
+                    <div class="col-md-6">
+                        <label class="form-label">Base Price (VND)</label>
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{basePrice}"
+                               placeholder="250000">
+                    </div>
+
+                    <!-- Departure Time -->
+                    <div class="col-md-6">
+                        <label class="form-label">Departure Time</label>
+                        <input type="datetime-local"
+                               class="form-control"
+                               th:field="*{departureTime}">
+                    </div>
+
+                    <!-- Arrival Time -->
+                    <div class="col-md-6">
+                        <label class="form-label">Arrival Time</label>
+                        <input type="datetime-local"
+                               class="form-control"
+                               th:field="*{arrivalTime}">
+                    </div>
+
+                    <!-- Vehicle -->
+                    <div class="col-md-6">
+                        <label class="form-label">Vehicle</label>
+                        <select class="form-select" th:field="*{vehicleId}">
+                            <option value="">-- Select vehicle --</option>
+                            <option th:each="v : ${vehicles}"
+                                    th:value="${v.id}"
+                                    th:text="${v.plateNumber + ' - ' + v.vehicleType}">
+                                30A-12345 - Bus
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Route -->
+                    <div class="col-md-6">
+                        <label class="form-label">Route</label>
+                        <select class="form-select" th:field="*{routeId}">
+                            <option value="">-- Select route --</option>
+                            <option th:each="r : ${routes}"
+                                    th:value="${r.route.id}"
+                                    th:text="${r.route.name}">
+                                HCM - Da Lat
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-12">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" th:field="*{status}">
+                            <option value="SCHEDULED">SCHEDULED</option>
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bx bx-save"></i> Save
+                    </button>
+
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/operator/trips}">
+                        Back
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</section>
+</html>

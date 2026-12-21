@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{operator/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Create Route</title></head>
+<section>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Create Route</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/operator/vehicles/create}"
+                  method="post"
+                  th:object="${form}">
+
+                <div class="row g-3">
+
+                    <!-- Plate Number -->
+                    <div class="col-md-6">
+                        <label class="form-label">Plate Number</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{plateNumber}"
+                               placeholder="30A-12345">
+                    </div>
+
+                    <!-- Vehicle Type -->
+                    <div class="col-md-6">
+                        <label class="form-label">Vehicle Type</label>
+                        <select class="form-select" th:field="*{vehicleType}">
+                            <option value="">-- Select type --</option>
+                            <option value="Bus">Bus</option>
+                            <option value="Limousine">Limousine</option>
+                            <option value="Van">Van</option>
+                        </select>
+                    </div>
+
+                    <!-- Brand -->
+                    <div class="col-md-6">
+                        <label class="form-label">Brand</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{brand}"
+                               placeholder="Toyota">
+                    </div>
+
+                    <!-- Model -->
+                    <div class="col-md-6">
+                        <label class="form-label">Model</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{model}"
+                               placeholder="Hiace">
+                    </div>
+
+                    <!-- Manufacture Year -->
+                    <div class="col-md-6">
+                        <label class="form-label">Manufacture Year</label>
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{manufactureYear}"
+                               placeholder="2020">
+                    </div>
+
+                    <!-- Option ID -->
+                    <div class="col-md-6">
+                        <label class="form-label">Vehicle Options Seats</label>
+                        <select class="form-select" th:field="*{optionId}">
+                            <option value="">-- Select layout --</option>
+
+                            <option th:each="opt : ${options}"
+                                    th:value="${opt.id}"
+                                    th:text="${opt.name + ' (' + opt.totalSeats + ' seats, ' + opt.floorCount + ' floor)'}">
+                                Xe 45 chỗ - 2 tầng
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Amenities -->
+                    <div class="col-md-6">
+                        <label class="form-label d-block">Amenities</label>
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="amenitiesJson"
+                                   value="wifi"
+                                   id="wifiCheck">
+                            <label class="form-check-label" for="wifiCheck">Wifi</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="amenitiesJson"
+                                   value="ac"
+                                   id="acCheck">
+                            <label class="form-check-label" for="acCheck">Air Conditioner</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="amenitiesJson"
+                                   value="tv"
+                                   id="tvCheck">
+                            <label class="form-check-label" for="tvCheck">TV</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="amenitiesJson"
+                                   value="wc"
+                                   id="wcCheck">
+                            <label class="form-check-label" for="wcCheck">WC</label>
+                        </div>
+                    </div>
+
+                    <!-- Seat Map Config -->
+                    <div class="col-md-6">
+                        <label class="form-label">Seat Map Config (JSON)</label>
+                        <textarea class="form-control"
+                                  name="seatMapConfigJson"
+                                  rows="4"
+                                  placeholder='{"1A":"available","1B":"booked"}'>{"1A":"available","1B":"booked"}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bx bx-save"></i> Save
+                    </button>
+                    <input type="hidden" th:field="*{active}"/>
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/operator/vehicles}">
+                        Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</section>
+</html>

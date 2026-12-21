@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Route Detail</title></head>
+<section>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Route Detail</h5>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="javascript:void(0)"><i class="bx bx-edit"></i> Edit</a>
+                <button class="btn btn-outline-danger btn-sm" type="button"><i class="bx bx-trash"></i> Delete</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <tbody>
+                    <tr>
+                        <th style="width: 240px">ID</th>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <th style="width: 240px">From</th>
+                        <td>TP.HCM</td>
+                    </tr>
+                    <tr>
+                        <th style="width: 240px">To</th>
+                        <td>Da Lat</td>
+                    </tr>
+                    <tr>
+                        <th style="width: 240px">Distance</th>
+                        <td>300km</td>
+                    </tr>
+                    <tr>
+                        <th style="width: 240px">Status</th>
+                        <td>ACTIVE</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/routes}">Back to list</a>
+        </div>
+    </div>
+
+</section>
+</html>

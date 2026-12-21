@@ -1,0 +1,135 @@
+spring:
+  base-url:
+    backend: ${BACKEND_URL}
+    frontend: ${FRONTEND_URL}
+
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    # url: ${DB_URL}
+    # username: ${DB_USERNAME}
+    # password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      # Schema do Flyway quan ly (db/migration), Hibernate chi kiem tra entity co khop voi bang khong
+      ddl-auto: validate
+    show-sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      timeout: ${REDIS_TIME_OUT}
+      password: ${REDIS_PASSWORD}
+
+  flyway:
+    enabled: true
+    # db/seed la du lieu mau, chi dung cho dev
+    locations: classpath:db/migration,classpath:db/seed
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid,email,profile
+            redirect-uri: http://localhost:8888/vexeviet/api/v1/auth/callback
+
+          facebook:
+            client-id: ${FACEBOOK_CLIENT_ID}
+            client-secret: ${FACEBOOK_CLIENT_SECRET}
+            scope: email,public_profile
+            redirect-uri: http://localhost:8888/vexeviet/api/v1/auth/callback
+
+    internal-api:
+      key: ${INTERNAL_API_KEY}
+
+server:
+  address: 0.0.0.0
+  port: 8888
+  servlet:
+    context-path: /
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+# Open API
+open:
+  api:
+    title: VeXeViet API Document
+    description: API Backend Document for VeXeViet
+    version: v1.0.0
+
+# JWT
+jwt:
+  secret: ${JWT_BASE64_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS}
+  refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS}
+
+# VN Pay
+vn-pay:
+  tmn-code: ${VN_PAY_TMN_CODE}
+  hash-secret: ${VN_PAY_HASH_SECRET}
+  payment-url: ${VN_PAY_PAYMENT_URL}
+  callback-url: ${VN_PAY_CALLBACK_URL}
+  return-url: ${VN_PAY_RETURN_URL}
+  api-url: ${VN_PAY_API_URL}
+
+paypal:
+  client-id: ${PAYPAL_CLIENT_ID:YOUR_SANDBOX_CLIENT_ID}
+  client-secret: ${PAYPAL_CLIENT_SECRET:YOUR_SANDBOX_SECRET}
+  mode: sandbox
+  return-url: ${PAYPAL_RETURN_URL:http://localhost:8080/api/v1/payment/paypal/callback}
+  cancel-url: ${PAYPAL_CANCEL_URL:http://localhost:8080/api/v1/payment/paypal/cancel}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}
+
+app:
+  name: ${APP_NAME}
+
+  email:
+    from: ${EMAIL_FROM}
+    from-name: ${EMAIL_FROM_NAME}
+    verification-url: ${EMAIL_VERIFICATION_URL}
+
+  otp:
+    length: 6
+    expiry-minutes: 5
+    max-attempts: 3
+
+  minio:
+    url: ${MINIO_URL}
+    access-key: ${MINIO_ACCESS_KEY}
+    secret-key: ${MINIO_SECRET_KEY}
+    bucket-name: ${MINIO_BUCKET_NAME}
+    region: us-east-1
+    secure: false
+
+# Resend
+resend:
+  api-key: ${RESEND_API_KEY}
+  from-email: ${EMAIL_FROM}
+  from-name: ${EMAIL_FROM_NAME}

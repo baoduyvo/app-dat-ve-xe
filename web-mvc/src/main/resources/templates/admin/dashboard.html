@@ -1,0 +1,89 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+    <title>Admin Dashboard</title>
+
+    <section>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Admin Dashboard</h5>
+            </div>
+
+            <div class="card-body">
+                <div th:if="${errorMessage}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+                <div th:if="${dash == null}" class="text-muted">
+                    No dashboard data.
+                </div>
+
+                <div th:if="${dash != null}">
+                    <div class="row g-3">
+
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">Total Users</div>
+                                <div class="fs-4 fw-bold"
+                                     th:text="${dash.totalUsers != null ? dash.totalUsers : 0}">0</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">Total Operators</div>
+                                <div class="fs-4 fw-bold"
+                                     th:text="${dash.totalOperators != null ? dash.totalOperators : 0}">0</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">Total Routes</div>
+                                <div class="fs-4 fw-bold"
+                                     th:text="${dash.totalRoutes != null ? dash.totalRoutes : 0}">0</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">Total Tickets Sold</div>
+                                <div class="fs-4 fw-bold"
+                                     th:text="${dash.totalTicketsSold != null ? dash.totalTicketsSold : 0}">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Debug table (optional) -->
+                        <div class="col-12">
+                            <h6 class="mt-2">All stats</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                    <tr><th>Key</th><th>Value</th></tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td>totalUsers</td>
+                                        <td th:text="${dash.totalUsers != null ? dash.totalUsers : 0}">0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>totalOperators</td>
+                                        <td th:text="${dash.totalOperators != null ? dash.totalOperators : 0}">0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>totalRoutes</td>
+                                        <td th:text="${dash.totalRoutes != null ? dash.totalRoutes : 0}">0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>totalTicketsSold</td>
+                                        <td th:text="${dash.totalTicketsSold != null ? dash.totalTicketsSold : 0}">0</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>

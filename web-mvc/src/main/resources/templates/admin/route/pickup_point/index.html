@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Pickup Points</title></head>
+<section>
+
+    <div class="card">
+        <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h5 class="mb-0">Pickup Points</h5>
+                <small class="text-muted">pickup_point management</small>
+            </div>
+            <a class="btn btn-primary btn-sm" th:href="@{/admin/routes/pickup-points/create}">
+                <i class="bx bx-plus"></i> Add
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-2 mb-3">
+                <div class="col-md-4">
+                    <input class="form-control" placeholder="Search...">
+                </div>
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Route Detail</h5>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm" href="javascript:void(0)"><i class="bx bx-edit"></i>
+                            Edit</a>
+                        <button class="btn btn-outline-danger btn-sm" type="button"><i class="bx bx-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>ID 222222222222222222222222222</th>
+                        <th>Name Route</th>
+                        <th>From Province - To Province</th>
+                        <th>From City - To City</th>
+                        <th>Distance (km)</th>
+                        <th>Estimated Duration Minutes</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <tr th:if="${route == null}">
+                        <td colspan="6" class="text-center text-muted py-4">No data</td>
+                    </tr>
+
+                    <tr th:if="${route != null}">
+                        <td th:text="${route.id}">1</td>
+
+                        <td th:text="${route.name}">
+                            Da Nang - Ha Noi
+                        </td>
+
+                        <td>
+                            <span th:text="${route.fromProvince}">Da Nang</span>
+                            -
+                            <span th:text="${route.toProvince}">Ha Noi</span>
+                        </td>
+
+                        <td>
+                            <span th:text="${route.fromCity}">Hai Chau</span>
+                            -
+                            <span th:text="${route.toCity}">Cau Giay</span>
+                        </td>
+
+                        <td th:text="${route.distanceKm + ' km'}">
+                            765.30 km
+                        </td>
+
+                        <td th:text="${route.estimatedDurationMinutes}">
+                            900
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{admin/fragments/pagination :: pagination}"></div>
+        </div>
+    </div>
+
+</section>
+</html>

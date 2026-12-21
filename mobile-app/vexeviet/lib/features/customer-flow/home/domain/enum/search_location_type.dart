@@ -1,0 +1,1 @@
+enum SearchLocationType { from, to }

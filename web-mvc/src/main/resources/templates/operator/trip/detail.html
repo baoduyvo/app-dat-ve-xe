@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Trip Detail</title></head>
+<section>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Trip Detail</h5>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="javascript:void(0)"><i class="bx bx-edit"></i> Edit</a>
+        <button class="btn btn-outline-danger btn-sm" type="button"><i class="bx bx-trash"></i> Delete</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <tbody>
+          <tr><th style="width: 240px">ID</th><td>1</td></tr>
+<tr><th style="width: 240px">Route</th><td>TP.HCM - Da Lat</td></tr>
+<tr><th style="width: 240px">Departure</th><td>2026-01-10 06:00</td></tr>
+<tr><th style="width: 240px">Vehicle</th><td>29A-12345</td></tr>
+<tr><th style="width: 240px">Status</th><td>SCHEDULED</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a class="btn btn-outline-secondary" th:href="@{/admin/trips}">Back to list</a>
+    </div>
+  </div>
+
+</section>
+</html>

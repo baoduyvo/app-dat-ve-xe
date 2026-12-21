@@ -1,0 +1,132 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+    <title>Routes</title>
+
+    <section>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">Routes (Admin)</h5>
+                    <small class="text-muted">GET /api/v1/admin/routes</small>
+                </div>
+            </div>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Routes</h5>
+                <a class="btn btn-primary btn-sm" th:href="@{/admin/routes/create}">
+                    <i class="bx bx-plus"></i> Add
+                </a>
+            </div>
+            <div class="card-body">
+                <div th:if="${errorMessage}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Distance (km)</th>
+                            <th>Duration (min)</th>
+                            <th>Popular</th>
+                            <th>Active</th>
+                            <th>Action</th>
+                            <th>Pick Up Points</th>
+                            <th>Drop Off Points</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="it : ${rows}">
+                            <td th:text="${it.route.id}">1</td>
+                            <td th:text="${it.route.name}">Ha Noi - Ho Chi Minh</td>
+
+                            <td>
+                                <div class="fw-semibold" th:text="${it.route.fromProvince}">Ha Noi</div>
+                                <small class="text-muted" th:text="${it.route.fromCity}">Ba Dinh</small>
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold" th:text="${it.route.toProvince}">Ho Chi Minh</div>
+                                <small class="text-muted" th:text="${it.route.toCity}">District 1</small>
+                            </td>
+
+                            <td th:text="${it.route.distanceKm != null ? it.route.distanceKm : 0}">0</td>
+                            <td th:text="${it.route.estimatedDurationMinutes != null ? it.route.estimatedDurationMinutes : 0}">0</td>
+
+                            <td>
+                                <span th:if="${it.route.isPopular}" class="badge bg-label-info">YES</span>
+                                <span th:if="${!it.route.isPopular}" class="badge bg-label-secondary">NO</span>
+                            </td>
+
+                            <td>
+                                <span th:if="${it.route.isActive}" class="badge bg-label-success">ACTIVE</span>
+                                <span th:if="${!it.route.isActive}" class="badge bg-label-danger">INACTIVE</span>
+                            </td>
+                            <td>
+                                <a class="btn btn-primary btn-sm"
+                                   th:href="@{/admin/routes/edit/{id}(id=${it.route.id})}">
+                                    <i class="bx bx-plus"></i> Edit
+                                </a>
+                                <a class="btn btn-danger btn-sm"
+                                   th:href="@{/admin/routes/delete/{id}(id=${it.route.id})}">
+                                    <i class="bx bx-plus"></i> Delete
+                                </a>
+                            </td>
+                            <td>
+                                <a class="btn btn-success btn-sm"
+                                   th:href="@{/admin/routes/{id}/pick-ups(id=${it.route.id})}">
+                                    Pick Up Points
+                                </a>
+                            </td>
+                            <td>
+                                <a class="btn btn-success btn-sm"
+                                   th:href="@{/admin/routes/{id}/drop-offs(id=${it.route.id})}">
+                                    Drop Off Points
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${rows == null || #lists.isEmpty(rows)}">
+                            <td colspan="8" class="text-center text-muted py-4">
+                                No data.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- pagination -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mt-3">
+                    <div class="text-muted small">
+                        Total: <b th:text="${totalItems}">0</b> |
+                        Page <b th:text="${page}">1</b> / <b th:text="${totalPages}">1</b>
+                    </div>
+
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination mb-0">
+                            <li class="page-item" th:classappend="${page<=1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/routes(page=${page-1},size=${pageSize})}">
+                                    <i class="bx bx-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            <li class="page-item"
+                                th:each="p : ${#numbers.sequence((page-2>1?page-2:1),(page+2<totalPages?page+2:totalPages))}"
+                                th:classappend="${p==page} ? 'active'">
+                                <a class="page-link"
+                                   th:text="${p}"
+                                   th:href="@{/admin/routes(page=${p},size=${pageSize})}">1</a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${page>=totalPages} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/routes(page=${page+1},size=${pageSize})}">
+                                    <i class="bx bx-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>

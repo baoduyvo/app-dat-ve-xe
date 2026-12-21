@@ -1,0 +1,89 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     th:replace="~{admin/layout :: layout(~{::title}, ~{::section})}">
+    <title>Users</title>
+
+    <section>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Users</h5>
+
+                <a class="btn btn-primary btn-sm" th:href="@{/admin/users/create}">
+                    <i class="bx bx-plus"></i> Add
+                </a>
+            </div>
+
+
+            <div class="card-body">
+                <div th:if="${errorMessage}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-2 ms-auto">
+                        <form method="get" th:action="@{/admin/users}" class="d-flex gap-2">
+                            <input type="hidden" name="page" th:value="${page}">
+                            <select class="form-select" name="size" onchange="this.form.submit()">
+                                <option value="10" th:selected="${pageSize==10}">10 / page</option>
+                                <option value="20" th:selected="${pageSize==20}">20 / page</option>
+                                <option value="50" th:selected="${pageSize==50}">50 / page</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="it : ${rows}">
+                            <td th:text="${it.user.id}"></td>
+                            <td th:text="${it.user.userName}"></td>
+                            <td th:text="${it.user.email}"></td>
+                            <td th:text="${it.user.phoneNumber}"></td>
+                            <td th:text="${it.roleName}"></td>
+                            <td th:text="${it.user.isActive}"></td>
+                        </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <!-- pagination -->
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted small">
+                        Total: <b th:text="${totalItems}">0</b> |
+                        Page <b th:text="${page}">1</b> / <b th:text="${totalPages}">1</b>
+                    </div>
+
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <li class="page-item" th:classappend="${page<=1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/users(page=${page-1},size=${pageSize})}">
+                                    <i class="bx bx-chevron-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item"
+                                th:each="p : ${#numbers.sequence((page-2>1?page-2:1),(page+2<totalPages?page+2:totalPages))}"
+                                th:classappend="${p==page} ? 'active'">
+                                <a class="page-link" th:text="${p}" th:href="@{/admin/users(page=${p},size=${pageSize})}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${page>=totalPages} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/users(page=${page+1},size=${pageSize})}">
+                                    <i class="bx bx-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>

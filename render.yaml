@@ -1,0 +1,76 @@
+services:
+  - type: web
+    name: vexeviet-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /vexeviet/actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: DATABASE_NAME
+        value: vexeviet-prod
+
+      - key: DATABASE_USERNAME
+        sync: false
+
+      - key: DATABASE_PASSWORD
+        sync: false
+
+      - key: REDIS_HOST
+        fromService:
+          name: vexeviet-redis
+          type: redis
+          property: host
+      - key: REDIS_PORT
+        value: "6379"
+      - key: REDIS_PASSWORD
+        value: ""
+      - key: REDIS_TIME_OUT
+        value: "60000"
+
+      - key: JWT_BASE64_SECRET
+        sync: false
+      - key: JWT_ACCESS_TOKEN_VALIDITY_MINUTES
+        value: "30"
+      - key: JWT_REFRESH_TOKEN_VALIDITY_DAYS
+        value: "7"
+
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+
+      - key: FACEBOOK_CLIENT_ID
+        sync: false
+      - key: FACEBOOK_CLIENT_SECRET
+        sync: false
+
+      - key: VN_PAY_TMN_CODE
+        sync: false
+      - key: VN_PAY_HASH_SECRET
+        sync: false
+      - key: VN_PAY_PAYMENT_URL
+        value: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+      - key: VN_PAY_RETURN_URL
+        sync: false
+
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+      - key: APP_NAME
+        value: "VeXeViet"

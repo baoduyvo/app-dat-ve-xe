@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Email Verified - VeXeViet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+          background: #f2f6fc;
+          height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+        .card {
+          background: #ffffff;
+          padding: 40px;
+          border-radius: 16px;
+          text-align: center;
+          max-width: 420px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .icon {
+          font-size: 56px;
+          margin-bottom: 16px;
+        }
+        h2 {
+          margin: 0 0 12px;
+          color: #1976D2;
+        }
+        p {
+          color: #6b7280;
+          font-size: 15px;
+        }
+        .countdown {
+          margin-top: 20px;
+          font-weight: 600;
+          color: #1976D2;
+        }
+        .brand {
+          margin-top: 24px;
+          font-size: 14px;
+          font-weight: 600;
+          color: #1976D2;
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <div class="icon">✅</div>
+    <h2>Xác thực email thành công!</h2>
+    <p>Email của bạn đã được xác nhận cho hệ thống <strong>VeXeViet</strong>.</p>
+    <p>Bạn sẽ được chuyển hướng trong giây lát.</p>
+
+    <div class="countdown">
+        Tự động chuyển sau <span id="timer" th:text="${countdown}">3</span> giây...
+    </div>
+
+    <div class="brand">VeXeViet ©</div>
+</div>
+
+<script>
+    let seconds = parseInt(document.getElementById("timer").innerText);
+    const redirectUrl = "[[${redirectUrl}]]";
+
+    const interval = setInterval(() => {
+      seconds--;
+      document.getElementById("timer").innerText = seconds;
+
+      if (seconds <= 0) {
+        clearInterval(interval);
+        window.location.href = redirectUrl;
+      }
+    }, 1000);
+</script>
+</body>
+</html>
