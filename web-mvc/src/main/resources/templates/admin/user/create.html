@@ -31,12 +31,12 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Phone</label>
-                        <input class="form-control" type="text" th:field="*{phone}" required>
+                        <input class="form-control" type="text" th:field="*{phone}" pattern="0[0-9]{9}" title="Số điện thoại gồm 10 số, bắt đầu bằng 0" required>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Password</label>
-                        <input class="form-control" type="password" th:field="*{password}" required>
+                        <input class="form-control" type="password" th:field="*{password}" pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}" title="Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số" required>
                     </div>
 
                     <div class="col-md-6">

@@ -11,7 +11,7 @@ public class ProfileUpdateRequestDTO {
   @Schema(example = "nguyenvanxe", defaultValue = "nguyenvanxe")
   private String fullName;
 
-  @Pattern(regexp = PHONE, message = "Invalid phone number")
-  @Schema(example = "091234567", defaultValue = "091234567")
+  @Pattern(regexp = PHONE, message = "{phone.invalid}")
+  @Schema(example = "0912345678", defaultValue = "0912345678")
   private String phoneNumber;
 }

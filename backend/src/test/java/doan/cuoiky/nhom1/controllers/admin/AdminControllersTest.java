@@ -144,7 +144,7 @@ class AdminControllersTest extends ControllerTestBase {
             json(
                 post("/api/v1/admin/users"),
                 """
-                {"email":"a@test.vn","phone":"0900000001","password":"matkhau123","role":"CLIENT"}
+                {"email":"a@test.vn","phone":"0900000001","password":"Matkhau123","role":"CLIENT"}
                 """))
         .andExpect(status().isOk());
     verify(userService).create(any());

@@ -1,5 +1,7 @@
 # YÊU CẦU CHI TIẾT - HỆ THỐNG ĐẶT VÉ XE KHÁCH
-**Document Version: 1.0 | Ngày: 03/11/2025**
+**Document Version: 1.1 | Ngày: 21/12/2026**
+
+> Bản 1.1 bổ sung yêu cầu xác thực: FR-CUS-001 (đăng ký), FR-CUS-011 đến FR-CUS-014, FR-ADM-005, SEC-007 đến SEC-009. Ô `[ ]` là phần chưa hoàn thành.
 
 ---
 
@@ -28,6 +30,14 @@
 - Số điện thoại format: 10 số, bắt đầu bằng 0
 - Sau khi đăng ký thành công, tự động tạo tài khoản loyalty tier BRONZE
 - Gửi email xác nhận đến địa chỉ email đã đăng ký
+- Email không phân biệt chữ hoa, chữ thường: chuyển về chữ thường và bỏ khoảng trắng đầu/cuối trước khi lưu
+- Gán vai trò khách hàng (CLIENT) khi tạo tài khoản
+- Khách phải đồng ý điều khoản sử dụng và chính sách bảo mật; lưu thời điểm và phiên bản đã đồng ý
+- Email đã đăng ký nhưng chưa xác thực: không tạo tài khoản mới, app chuyển sang màn hình nhập mã và cho gửi lại mã (theo FR-CUS-011)
+- Gửi email chạy nền: gửi lỗi không làm hỏng việc đăng ký, khách bấm gửi lại mã được
+- Giới hạn đăng ký: tối đa 5 lần/giờ cho mỗi IP
+- Tài khoản không xác thực sau 7 ngày bị xóa tự động
+- Báo lỗi bằng tiếng Việt, theo từng ô nhập
 
 **Acceptance Criteria**:
 - [x] Validate email format và kiểm tra unique
@@ -36,6 +46,20 @@
 - [x] Generate JWT token (expire 1h) và Refresh token (expire 7 days)
 - [x] Tạo user_loyalty record với tier BRONZE, points = 0
 - [x] Return response chứa user info + tokens
+- [x] `A@x.com` và `a@x.com` được coi là cùng một email
+- [x] Mật khẩu thiếu chữ hoa, chữ thường hoặc số thì bị từ chối
+- [x] Số điện thoại không đủ 10 số hoặc không bắt đầu bằng 0 thì bị từ chối
+- [ ] Chưa đồng ý điều khoản thì không đăng ký được
+- [ ] Đăng ký lại bằng email chưa xác thực thì được gửi lại mã, mật khẩu đã lưu không bị ghi đè
+- [ ] Dịch vụ email bị lỗi thì tài khoản vẫn được tạo
+- [ ] Vượt giới hạn đăng ký thì trả về HTTP 429
+- [ ] Mỗi lỗi nhập liệu hiển thị đúng ô bị sai, bằng tiếng Việt
+- [x] Tài khoản chưa xác thực quá 7 ngày bị xóa, tài khoản đã xác thực không bị ảnh hưởng
+
+**Mở rộng (làm sau)**:
+- CAPTCHA khi phát hiện đăng ký hàng loạt
+- Đăng nhập bằng Apple (nên có nếu phát hành trên App Store cùng với đăng nhập Google)
+- Mã giới thiệu và điểm thưởng cho thành viên mới
 
 ---
 
@@ -269,6 +293,80 @@
 - [x] Calculate và update operator rating
 - [x] Award bonus loyalty points
 - [x] Visible = true (có thể ẩn bởi admin nếu vi phạm)
+
+---
+
+#### FR-CUS-011: Xác thực email
+**Mô tả**: Khách hàng nhập mã được gửi qua email để kích hoạt tài khoản
+
+**Yêu cầu chi tiết**:
+- Input: Email + mã OTP 6 số (không được chỉ nhận mã)
+- Mã hết hạn sau 15 phút, chỉ dùng được 1 lần
+- Nhập sai 5 lần thì mã bị hủy, khách phải yêu cầu mã mới
+- Gửi lại mã: dùng cùng định dạng 6 số, mã cũ bị hủy, cách nhau tối thiểu 60 giây
+- Tài khoản chưa xác thực email không đăng nhập được
+
+**Acceptance Criteria**:
+- [ ] Mã đúng nhưng email không khớp thì bị từ chối
+- [ ] Mã hết hạn, đã dùng hoặc sai quá 5 lần thì bị từ chối
+- [ ] Mã gửi lại nhập được trên app giống mã gửi lần đầu
+- [ ] Hai người có cùng mã 6 số không gây lỗi hệ thống
+
+---
+
+#### FR-CUS-012: Quên mật khẩu
+**Mô tả**: Khách hàng đặt lại mật khẩu bằng mã gửi qua email
+
+**Yêu cầu chi tiết**:
+- **Step 1**: Nhập email để nhận mã OTP 6 số (hết hạn sau 15 phút)
+  - Luôn trả về cùng một thông báo, dù email có tồn tại hay không
+- **Step 2**: Gửi email + mã OTP để nhận reset token (hết hạn sau 30 phút, dùng 1 lần)
+  - Nhập sai 5 lần thì mã bị hủy
+- **Step 3**: Gửi reset token + mật khẩu mới
+  - Mật khẩu mới theo cùng quy tắc như khi đăng ký, khác mật khẩu cũ
+  - Hủy tất cả refresh token của tài khoản
+
+**Acceptance Criteria**:
+- [ ] Không xác nhận được mã nếu thiếu hoặc sai email
+- [ ] Nhập sai 5 lần thì mã đúng cũng không dùng được nữa
+- [ ] Không thể biết email nào đã đăng ký qua thông báo trả về
+- [x] Mật khẩu mới không đạt quy tắc thì bị từ chối
+- [ ] Đổi xong thì các phiên đăng nhập cũ không gia hạn được nữa
+
+---
+
+#### FR-CUS-013: Đăng nhập bằng Google và số điện thoại
+**Mô tả**: Khách hàng đăng nhập không cần mật khẩu
+
+**Yêu cầu chi tiết**:
+- **Google**: Chỉ nhận tài khoản Google đã xác thực email
+- **Số điện thoại**: Gửi OTP 6 số qua SMS, hết hạn sau 5 phút, sai 3 lần thì khóa số đó 1 giờ
+- Lần đầu đăng nhập thì tự tạo tài khoản và gán vai trò khách hàng (CLIENT)
+- Facebook: ẩn trên app và từ chối ở API cho đến khi làm xong
+
+**Acceptance Criteria**:
+- [ ] Tài khoản mới tạo có vai trò CLIENT và đặt được vé ngay
+- [ ] OTP được gửi thật tới điện thoại; nếu chưa có dịch vụ SMS thì ẩn chức năng này
+- [ ] Không tạo trùng tài khoản khi email đã tồn tại
+- [ ] Tài khoản đang bị khóa không đăng nhập được bằng Google hoặc số điện thoại
+
+---
+
+#### FR-CUS-014: Quản lý phiên đăng nhập
+**Mô tả**: Khách hàng duy trì đăng nhập, đăng xuất và đổi mật khẩu an toàn
+
+**Yêu cầu chi tiết**:
+- Refresh token: mỗi lần gia hạn thì hủy token cũ và cấp token mới
+- API gia hạn chỉ nhận token loại REFRESH_TOKEN
+- Đăng xuất: hủy refresh token của tài khoản
+- Đổi mật khẩu: yêu cầu mật khẩu cũ, sau đó hủy tất cả refresh token
+- Update last_login mỗi lần đăng nhập thành công, với mọi cách đăng nhập
+
+**Acceptance Criteria**:
+- [ ] Refresh token đã dùng hoặc đã hủy không dùng lại được
+- [ ] Mã OTP hoặc reset token không dùng để gia hạn phiên được
+- [ ] Sau khi đổi mật khẩu, thiết bị khác phải đăng nhập lại khi access token hết hạn
+- [ ] last_login được cập nhật đúng
 
 ---
 
@@ -534,6 +632,25 @@
 
 ---
 
+#### FR-ADM-005: Khóa và mở khóa tài khoản
+**Mô tả**: Admin khóa tài khoản vi phạm và mở lại khi cần
+
+**Yêu cầu chi tiết**:
+- Action: LOCK hoặc UNLOCK, bắt buộc nhập lý do khi khóa
+- Khi khóa:
+  - is_active = false
+  - Hủy tất cả refresh token của tài khoản
+- Kiểm tra is_active khi đăng nhập, khi gia hạn token và ở mọi request có access token
+- Admin không tự khóa được tài khoản của mình
+
+**Acceptance Criteria**:
+- [ ] Tài khoản bị khóa không đăng nhập được bằng bất kỳ cách nào
+- [ ] Access token còn hạn của tài khoản bị khóa bị từ chối ngay
+- [ ] Mở khóa xong thì đăng nhập lại bình thường
+- [ ] Log action vào audit_logs
+
+---
+
 ## 2. YÊU CẦU PHI CHỨC NĂNG
 
 ### NFR-001: Scalability
@@ -602,6 +719,39 @@
 ### SEC-006: CSRF Prevention
 - CSRF tokens cho form submissions
 - SameSite cookie attribute
+
+### SEC-007: Chống dò mật khẩu và mã OTP
+- Đăng nhập: tối đa 5 lần sai trong 5 phút, tính theo email và theo IP
+- Mã OTP qua email: tối đa 5 lần sai cho mỗi mã, sau đó mã bị hủy
+- Gửi mã (đăng ký, gửi lại, quên mật khẩu): tối thiểu 60 giây giữa 2 lần, tối đa 5 lần/giờ cho mỗi email
+- Mã OTP luôn phải đi kèm email hoặc số điện thoại
+- Vượt giới hạn: trả về HTTP 429
+- Annotation `@RateLimit` phải có code xử lý thật và được gắn cho mọi API công khai trong `/api/v1/auth`
+
+### SEC-008: Lưu trữ và thời hạn token
+- Access token phải có thời hạn ngắn hơn refresh token (1 giờ và 7 ngày theo SEC-001)
+- Không lưu giá trị gốc trong database:
+  - Refresh token, reset token: lưu bản băm SHA-256
+  - Mã OTP 6 số: lưu bản băm HMAC-SHA256 với khóa bí mật của server (mã quá ngắn nên SHA-256 thường vẫn dò ngược được)
+- Không ghi token hoặc mã OTP ra log
+- Không nhận access token qua tham số URL
+- Job chạy hằng ngày xóa token đã hết hạn quá 30 ngày
+
+### SEC-009: Ràng buộc dữ liệu tài khoản
+- Thực hiện bằng các migration Flyway mới, không sửa các migration cũ (`V10` đã làm phần email, các phần còn lại dùng từ `V11`)
+
+| Bảng | Thay đổi | Lý do |
+|---|---|---|
+| `tokens` | Bỏ UNIQUE trên `token_value` với mã OTP, giữ cho REFRESH_TOKEN và PASSWORD_RESET_TOKEN | Mã 6 số có thể trùng giữa nhiều người |
+| `tokens` | Thêm `attempt_count INTEGER NOT NULL DEFAULT 0` | Đếm số lần nhập sai |
+| `tokens` | Lưu bản băm trong `token_value` | Lộ database cũng không dùng được token |
+| `users` | UNIQUE theo `lower(email)` | Không tạo hai tài khoản chỉ khác chữ hoa, chữ thường |
+| `users` | `is_active` thành `NOT NULL DEFAULT TRUE` | Luôn xác định được tài khoản có bị khóa không |
+| `users` | Thêm `terms_accepted_at TIMESTAMPTZ` và `terms_version VARCHAR(20)`, cho phép NULL | Lưu việc đồng ý điều khoản; tài khoản cũ chưa có dữ liệu này |
+| `user_roles` | UNIQUE (`user_id`, `role_id`) | Không gán trùng vai trò |
+
+- Trước khi chạy trên production: kiểm tra dữ liệu trùng và sao lưu database
+- Token cũ mất hiệu lực sau khi chuyển sang lưu bản băm, người dùng phải đăng nhập lại một lần
 
 ---
 

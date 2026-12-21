@@ -15,6 +15,7 @@ import doan.cuoiky.nhom1.dao.entities.group9.SystemSetting;
 import doan.cuoiky.nhom1.dao.entities.shared.BaseEntity;
 // import doan.cuoiky.nhom1.dao.entities.group1.Token;
 import doan.cuoiky.nhom1.shared.enums.auth.DefaultRoleName;
+import doan.cuoiky.nhom1.shared.util.EmailUtils;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.*;
@@ -141,6 +142,11 @@ public class User extends BaseEntity<Long> {
   @Builder.Default
   @OneToMany(mappedBy = "requestedByUser", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Refund> requestedByUsers = new ArrayList<>();
+
+  @PreUpdate
+  void normalizeEmail() {
+    email = EmailUtils.normalize(email);
+  }
 
   public boolean hasRole(DefaultRoleName roleName) {
     return roles.stream()

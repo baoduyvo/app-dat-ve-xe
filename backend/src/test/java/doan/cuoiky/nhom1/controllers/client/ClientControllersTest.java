@@ -213,7 +213,7 @@ class ClientControllersTest extends ControllerTestBase {
             json(
                 put(path + "/change-password"),
                 """
-                {"oldPassword":"matkhaucu","newPassword":"matkhaumoi","confirmPassword":"matkhaumoi"}
+                {"oldPassword":"matkhaucu","newPassword":"Matkhaumoi1","confirmPassword":"Matkhaumoi1"}
                 """))
         .andExpect(status().isOk());
     mvc.perform(
