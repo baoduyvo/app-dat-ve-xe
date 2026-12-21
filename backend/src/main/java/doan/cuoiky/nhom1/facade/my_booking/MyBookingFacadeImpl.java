@@ -5,6 +5,7 @@ import doan.cuoiky.nhom1.dao.entities.group6.Booking;
 import doan.cuoiky.nhom1.dao.entities.group6.Payment;
 import doan.cuoiky.nhom1.dao.entities.group6.Refund;
 import doan.cuoiky.nhom1.dao.repositories.BookingRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dao.specifications.MyBookingSpecification;
 import doan.cuoiky.nhom1.dtos.mapper.booking.BookingMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
@@ -29,6 +30,8 @@ import doan.cuoiky.nhom1.shared.error.payment.RefundErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import java.math.BigDecimal;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
@@ -40,6 +43,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @RequiredArgsConstructor
 public class MyBookingFacadeImpl extends BaseFacade implements MyBookingFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final BookingRepository bookingRepository;
   private final BookingMapper bookingMapper;

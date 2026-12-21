@@ -57,7 +57,9 @@ public class AuthController {
   @ApiResponses(
       value = {
         @ApiResponse(responseCode = "201", description = "Registration successful"),
+        @ApiResponse(responseCode = "429", description = "More than 5 registrations/hour per IP"),
       })
+  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 5, windowSeconds = 3600)
   @PostMapping("/register")
   @ApiOrder(value = 1)
   public ResponseEntity<BaseResponse<RegisterResponseDTO>> register(

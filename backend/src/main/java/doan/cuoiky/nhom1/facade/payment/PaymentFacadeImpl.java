@@ -6,6 +6,7 @@ import com.paypal.api.payments.Transaction;
 import doan.cuoiky.nhom1.configs.integrations.vn_pay.VNPayVerifier;
 import doan.cuoiky.nhom1.dao.entities.group6.Booking;
 import doan.cuoiky.nhom1.dao.entities.group6.Payment;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.payment.PaymentMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
 import doan.cuoiky.nhom1.dtos.reponse.payment.PaymentCallbackResponseDTO;
@@ -28,6 +29,8 @@ import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -38,6 +41,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @RequiredArgsConstructor
 public class PaymentFacadeImpl extends BaseFacade implements PaymentFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final VNPayPaymentService vnPayPaymentService;
   private final PayPalPaymentService payPalPaymentService;

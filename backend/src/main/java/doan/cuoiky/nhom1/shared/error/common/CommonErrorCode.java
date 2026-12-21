@@ -13,7 +13,10 @@ public enum CommonErrorCode {
 
   NOT_FOUND_ERROR("COMMON.005", HttpStatus.NOT_FOUND, "Not found error"),
 
-  CONFLICT_ERROR("COMMON.006", HttpStatus.CONFLICT, "Conflict error");
+  CONFLICT_ERROR("COMMON.006", HttpStatus.CONFLICT, "Conflict error"),
+
+  TOO_MANY_REQUESTS(
+      "COMMON.007", HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again later");
 
   private final AbstractErrorCode delegate;
 

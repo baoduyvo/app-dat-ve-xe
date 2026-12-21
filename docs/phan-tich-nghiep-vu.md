@@ -1521,13 +1521,11 @@ public class JwtTokenProvider {
 **JwtAuthenticationFilter.java:**
 ```java
 @Component
+@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     
-    @Autowired
-    private JwtTokenProvider tokenProvider;
-    
-    @Autowired
-    private UserDetailsServiceImpl userDetailsService;
+    private final JwtTokenProvider tokenProvider;
+    private final UserDetailsServiceImpl userDetailsService;
     
     @Override
     protected void doFilterInternal(
@@ -1953,13 +1951,12 @@ class BookingServiceTest {
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@RequiredArgsConstructor
 class BookingIntegrationTest {
     
-    @Autowired
-    private MockMvc mockMvc;
-    
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final MockMvc mockMvc;
+    private final ObjectMapper objectMapper;
     
     private static String authToken;
     private static Long bookingId;

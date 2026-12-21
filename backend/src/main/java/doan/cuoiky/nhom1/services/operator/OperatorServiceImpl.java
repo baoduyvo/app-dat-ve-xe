@@ -8,6 +8,7 @@ import doan.cuoiky.nhom1.dao.entities.group5.Trip;
 import doan.cuoiky.nhom1.dao.repositories.OperatorRepository;
 import doan.cuoiky.nhom1.dao.repositories.OperatorSettingRepository;
 import doan.cuoiky.nhom1.dao.repositories.TripRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dao.repositories.VehicleRepository;
 import doan.cuoiky.nhom1.dtos.mapper.operation.OperatorMapper;
 import doan.cuoiky.nhom1.dtos.mapper.operation.OperatorSettingMapper;
@@ -30,6 +31,8 @@ import doan.cuoiky.nhom1.validator.OperationValidation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -45,6 +48,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j(topic = "OPERATOR-SERVICE")
 @RequiredArgsConstructor
 public class OperatorServiceImpl extends BaseFacade implements OperatorService {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final OperatorRepository operatorRepository;
   private final OperatorSettingRepository operatorSettingRepository;

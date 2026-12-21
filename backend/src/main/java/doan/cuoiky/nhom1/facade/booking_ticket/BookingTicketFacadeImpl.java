@@ -9,6 +9,7 @@ import doan.cuoiky.nhom1.dao.entities.group6.Booking;
 import doan.cuoiky.nhom1.dao.entities.group7.Promotion;
 import doan.cuoiky.nhom1.dao.repositories.DropoffPointRepository;
 import doan.cuoiky.nhom1.dao.repositories.PickupPointRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.booking.BookingMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
 import doan.cuoiky.nhom1.dtos.reponse.booking_ticket.BookingResponseDTO;
@@ -39,6 +40,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -49,6 +52,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @RequiredArgsConstructor
 public class BookingTicketFacadeImpl extends BaseFacade implements BookingTicketFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final BookingService bookingService;
   private final SeatInstanceService seatInstanceService;

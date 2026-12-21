@@ -8,7 +8,6 @@ import doan.cuoiky.webmvc.dtos.request.admin.operators.OperatorResponseDTO;
 import doan.cuoiky.webmvc.services.DashboardService;
 
 import doan.cuoiky.webmvc.services.OperatorService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,10 +21,13 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminDashboardController {
 
-    @Autowired
-    private DashboardService dashboardService;
-    @Autowired
-    private OperatorService operatorService;
+    private final DashboardService dashboardService;
+    private final OperatorService operatorService;
+
+    public AdminDashboardController(DashboardService dashboardService, OperatorService operatorService) {
+        this.dashboardService = dashboardService;
+        this.operatorService = operatorService;
+    }
 
     @GetMapping({"/", "/dashboard", ""})
     public String dashboard(Model model) {

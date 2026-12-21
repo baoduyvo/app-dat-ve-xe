@@ -7,6 +7,7 @@ import doan.cuoiky.nhom1.dao.entities.group4.Vehicle;
 import doan.cuoiky.nhom1.dao.repositories.SeatLayoutTemplateRepository;
 import doan.cuoiky.nhom1.dao.repositories.SeatRepository;
 import doan.cuoiky.nhom1.dao.repositories.SeatTemplateRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dao.repositories.VehicleRepository;
 import doan.cuoiky.nhom1.dtos.mapper.operation.OperatorMapper;
 import doan.cuoiky.nhom1.dtos.mapper.seat.SeatMapper;
@@ -22,6 +23,8 @@ import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import doan.cuoiky.nhom1.validator.VehicleValidation;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,9 @@ import org.springframework.stereotype.Component;
 @Slf4j(topic = "VEHICLE-SERVICE")
 @RequiredArgsConstructor
 public class VehicleServiceImpl extends BaseFacade implements VehicleService {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final VehicleRepository vehicleRepository;
   private final SeatRepository seatRepository;

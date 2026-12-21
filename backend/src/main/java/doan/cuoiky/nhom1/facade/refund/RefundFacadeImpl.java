@@ -4,6 +4,7 @@ import doan.cuoiky.nhom1.dao.entities.group1.User;
 import doan.cuoiky.nhom1.dao.entities.group6.Booking;
 import doan.cuoiky.nhom1.dao.entities.group6.Payment;
 import doan.cuoiky.nhom1.dao.entities.group6.Refund;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.refund.RefundMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
 import doan.cuoiky.nhom1.dtos.reponse.refund.RefundDetailResponseDTO;
@@ -21,6 +22,8 @@ import doan.cuoiky.nhom1.services.ticket.TicketService;
 import doan.cuoiky.nhom1.shared.enums.auth.DefaultRoleName;
 import doan.cuoiky.nhom1.shared.enums.payment.PaymentMethod;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class RefundFacadeImpl extends BaseFacade implements RefundFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final RefundService refundService;
   private final PaymentService paymentService;

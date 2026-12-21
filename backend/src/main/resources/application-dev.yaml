@@ -125,6 +125,10 @@ app:
     from-name: ${EMAIL_FROM_NAME}
     verification-url: ${EMAIL_VERIFICATION_URL}
 
+  rate-limit:
+    # Để trống: dùng IP của kết nối
+    client-ip-header: ${CLIENT_IP_HEADER:}
+
   otp:
     length: 6
     expiry-minutes: 5

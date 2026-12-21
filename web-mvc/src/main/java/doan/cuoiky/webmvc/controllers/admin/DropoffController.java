@@ -6,7 +6,6 @@ import doan.cuoiky.webmvc.dtos.request.admin.dropoff.DropoffPointUpdateRequestDT
 import doan.cuoiky.webmvc.dtos.request.admin.pickup.PickupPointUpdateRequestDTO;
 import doan.cuoiky.webmvc.services.DropoffService;
 import doan.cuoiky.webmvc.services.PickupPointService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,8 +14,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/admin/drop-offs")
 public class DropoffController {
 
-    @Autowired
-    private DropoffService dropoffService;
+    private final DropoffService dropoffService;
+
+    public DropoffController(DropoffService dropoffService) {
+        this.dropoffService = dropoffService;
+    }
 
 
     @GetMapping("/edit/{id}")
