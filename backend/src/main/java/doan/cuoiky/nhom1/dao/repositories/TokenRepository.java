@@ -2,6 +2,7 @@ package doan.cuoiky.nhom1.dao.repositories;
 
 import doan.cuoiky.nhom1.dao.entities.group1.Token;
 import doan.cuoiky.nhom1.shared.enums.auth.TokenType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,4 +41,8 @@ public interface TokenRepository extends JpaRepository<Token, Long> {
           + "AND t.type = :type "
           + "AND t.isRevoked = false")
   void revokeAllByUserUuidAndType(@Param("uuid") UUID uuid, @Param("type") TokenType type);
+
+  @Modifying
+  @Query("DELETE FROM Token t WHERE t.user.id IN :userIds")
+  int deleteByUserIds(@Param("userIds") List<Long> userIds);
 }
