@@ -8,14 +8,13 @@ import lombok.Data;
 @Data
 public class ChangePasswordRequestDTO {
 
-  @NotBlank(message = "${password.required}")
-  @Pattern(regexp = RegexPattern.PASSWORD, message = "${password.pattern}")
+  @NotBlank(message = "{password.required}")
   private String oldPassword;
 
-  @NotBlank(message = "${password.required}")
-  @Pattern(regexp = RegexPattern.PASSWORD, message = "${password.pattern}")
+  @NotBlank(message = "{password.required}")
+  @Pattern(regexp = RegexPattern.PASSWORD, message = "{password.invalid}")
   private String newPassword;
 
-  @NotBlank(message = "${password.required}")
+  @NotBlank(message = "{password.required}")
   private String confirmPassword;
 }

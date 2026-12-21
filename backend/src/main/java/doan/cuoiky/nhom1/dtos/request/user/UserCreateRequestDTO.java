@@ -27,10 +27,7 @@ public class UserCreateRequestDTO {
   private String phone;
 
   @NotNull(message = "Please Enter Password")
-  @Pattern(
-      regexp = PASSWORD,
-      message =
-          "Password must be at least 8 characters, including uppercase, lowercase, numbers and special characters")
+  @Pattern(regexp = PASSWORD, message = "{password.invalid}")
   @Schema(example = "Abcd1234!", defaultValue = "Abcd1234!")
   private String password;
 
