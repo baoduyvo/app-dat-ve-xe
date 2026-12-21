@@ -73,12 +73,12 @@ class AuthenticationFilterTest extends MockitoTestBase {
   }
 
   @Test
-  void unknownOrDeletedUserIsRejected() throws Exception {
+  void unknownOrLockedUserIsRejected() throws Exception {
     request.addHeader("Authorization", "Bearer jwt");
     tokenBelongsTo("a@test.vn");
     assertBusinessError(
         UserErrorCode.USER_NOT_FOUND.get(), () -> filter.doFilter(request, response, chain));
-    user.markDeleted();
+    user.setIsActive(false);
     when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
     assertBusinessError(
         AuthErrorCode.AUTH_INACTIVE_USER.get(), () -> filter.doFilter(request, response, chain));

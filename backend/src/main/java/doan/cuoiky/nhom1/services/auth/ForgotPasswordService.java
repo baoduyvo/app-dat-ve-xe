@@ -6,12 +6,12 @@ import doan.cuoiky.nhom1.dao.repositories.TokenRepository;
 import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.request.auth.ResetPasswordRequestDTO;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
-import doan.cuoiky.nhom1.services.common.otp.OTPService;
 import doan.cuoiky.nhom1.shared.enums.auth.TokenMetadata;
 import doan.cuoiky.nhom1.shared.enums.auth.TokenType;
 import doan.cuoiky.nhom1.shared.error.auth.AuthErrorCode;
 import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -31,7 +31,7 @@ public class ForgotPasswordService {
   private final TokenRepository tokenRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailService emailService;
-  private final OTPService otpService;
+  private final EmailCodeService emailCodeService;
 
   private static final int CODE_EXPIRY_MINUTES = 15;
   private static final int RESET_TOKEN_EXPIRY_MINUTES = 30;
@@ -44,44 +44,21 @@ public class ForgotPasswordService {
             .findByEmail(email)
             .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND.get()));
 
-    if (user.isDeleted()) {
+    if (!user.hasAccess()) {
       throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
     }
 
-    tokenRepository.revokeAllByUserUuidAndType(user.getUuid(), TokenType.PASSWORD_RESET_OTP);
-
-    String otpResetPassword = otpService.generateOTP();
-    Token token =
-        Token.builder()
-            .tokenValue(otpResetPassword)
-            .type(TokenType.PASSWORD_RESET_OTP)
-            .expiresAt(Instant.now().plusMillis(TimeUnit.MINUTES.toMillis(CODE_EXPIRY_MINUTES)))
-            .isRevoked(false)
-            .user(user)
-            .build();
-
-    tokenRepository.save(token);
+    String otpResetPassword =
+        emailCodeService.issue(
+            user, TokenType.PASSWORD_RESET_OTP, Duration.ofMinutes(CODE_EXPIRY_MINUTES));
 
     emailService.sendPasswordResetEmail(email, user.getFullName(), otpResetPassword);
   }
 
-  @Transactional
-  public String verifyResetCode(String code) {
+  @Transactional(noRollbackFor = BusinessException.class)
+  public String verifyResetCode(String email, String code) {
 
-    Token token = getTokenByValueAndType(code, TokenType.PASSWORD_RESET_OTP);
-
-    if (token.isRevoked()) {
-      throw new BusinessException(AuthErrorCode.AUTH_EXPIRED_REVOKED_TOKEN.get());
-    }
-
-    if (token.getExpiresAt().isBefore(Instant.now())) {
-      tokenRepository.revokeByTokenValue(code);
-      throw new BusinessException(AuthErrorCode.AUTH_EXPIRED_TOKEN.get());
-    }
-
-    User user = token.getUser();
-
-    tokenRepository.revokeByTokenValue(code);
+    User user = emailCodeService.verify(email, code, TokenType.PASSWORD_RESET_OTP);
     tokenRepository.revokeAllByUserUuidAndType(user.getUuid(), TokenType.PASSWORD_RESET_TOKEN);
 
     String resetToken = UUID.randomUUID().toString();
@@ -123,6 +100,9 @@ public class ForgotPasswordService {
     }
 
     User user = token.getUser();
+    if (!user.hasAccess()) {
+      throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
+    }
 
     if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash())) {
       throw new BusinessException(AuthErrorCode.AUTH_INVALID_PASSWORD_SAME.get());

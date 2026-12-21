@@ -91,7 +91,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
               .findByEmail(email)
               .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND.get()));
 
-      if (user.isDeleted()) {
+      if (!user.hasAccess()) {
         throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
       }
 

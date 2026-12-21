@@ -306,10 +306,10 @@
 - Tài khoản chưa xác thực email không đăng nhập được
 
 **Acceptance Criteria**:
-- [ ] Mã đúng nhưng email không khớp thì bị từ chối
-- [ ] Mã hết hạn, đã dùng hoặc sai quá 5 lần thì bị từ chối
+- [x] Mã đúng nhưng email không khớp thì bị từ chối
+- [x] Mã hết hạn, đã dùng hoặc sai quá 5 lần thì bị từ chối
 - [ ] Mã gửi lại nhập được trên app giống mã gửi lần đầu
-- [ ] Hai người có cùng mã 6 số không gây lỗi hệ thống
+- [x] Hai người có cùng mã 6 số không gây lỗi hệ thống
 
 ---
 
@@ -326,11 +326,11 @@
   - Hủy tất cả refresh token của tài khoản
 
 **Acceptance Criteria**:
-- [ ] Không xác nhận được mã nếu thiếu hoặc sai email
-- [ ] Nhập sai 5 lần thì mã đúng cũng không dùng được nữa
+- [x] Không xác nhận được mã nếu thiếu hoặc sai email
+- [x] Nhập sai 5 lần thì mã đúng cũng không dùng được nữa
 - [ ] Không thể biết email nào đã đăng ký qua thông báo trả về
 - [x] Mật khẩu mới không đạt quy tắc thì bị từ chối
-- [ ] Đổi xong thì các phiên đăng nhập cũ không gia hạn được nữa
+- [x] Đổi xong thì các phiên đăng nhập cũ không gia hạn được nữa
 
 ---
 
@@ -351,7 +351,7 @@
 - [x] Không tạo trùng tài khoản khi email đã tồn tại
 - [x] Backend từ chối token Apple giả, hết hạn hoặc cấp cho app khác
 - [ ] App iOS có nút đăng nhập Apple; khách xóa tài khoản thì thu hồi quyền Apple đã cấp
-- [ ] Tài khoản đang bị khóa không đăng nhập được bằng Google hoặc số điện thoại
+- [x] Tài khoản đang bị khóa không đăng nhập được bằng Google hoặc số điện thoại
 
 ---
 

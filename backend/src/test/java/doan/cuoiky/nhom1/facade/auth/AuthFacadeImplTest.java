@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -39,6 +40,7 @@ import doan.cuoiky.nhom1.dtos.request.auth.VerifyEmailRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyOTPRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyResetCodeRequestDTO;
 import doan.cuoiky.nhom1.services.auth.AppleAuthService;
+import doan.cuoiky.nhom1.services.auth.EmailCodeService;
 import doan.cuoiky.nhom1.services.auth.ForgotPasswordService;
 import doan.cuoiky.nhom1.services.auth.GoogleAuthService;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
@@ -54,6 +56,7 @@ import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import doan.cuoiky.nhom1.support.MockitoTestBase;
 import jakarta.persistence.EntityManager;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
@@ -84,6 +87,7 @@ class AuthFacadeImplTest extends MockitoTestBase {
   @Mock AuthenticationManager authenticationManager;
   @Mock MessageSource messageSource;
   @Mock ForgotPasswordService forgotPasswordService;
+  @Mock EmailCodeService emailCodeService;
   @Mock SocialAccountRepository socialAccountRepository;
   @Mock GoogleAuthService googleAuthService;
   @Mock AppleAuthService appleAuthService;
@@ -122,7 +126,9 @@ class AuthFacadeImplTest extends MockitoTestBase {
       Role role = Role.builder().roleName("CLIENT").build();
       when(roleRepository.findByRoleName("CLIENT")).thenReturn(Optional.of(role));
       when(passwordEncoder.encode("matkhau123")).thenReturn("da-ma-hoa");
-      when(otpService.generateOTP()).thenReturn("123456");
+      when(emailCodeService.issue(
+              any(), eq(TokenType.EMAIL_VERIFICATION), eq(Duration.ofHours(24))))
+          .thenReturn("123456");
 
       var response = facade.register(request);
 
@@ -135,9 +141,6 @@ class AuthFacadeImplTest extends MockitoTestBase {
       assertThat(saved.getValue().getUserRolesAssigned())
           .extracting(UserRole::getRole)
           .containsExactly(role);
-      Token token = savedToken();
-      assertThat(token.getType()).isEqualTo(TokenType.EMAIL_VERIFICATION);
-      assertThat(token.getTokenValue()).isEqualTo("123456");
       verify(eventPublisher)
           .publishEvent(new VerificationEmailEvent("moi@test.vn", "Nguoi Moi", "123456"));
       verifyNoInteractions(emailService);
@@ -164,15 +167,13 @@ class AuthFacadeImplTest extends MockitoTestBase {
 
   @Nested
   class VerifyEmail {
-    private final VerifyEmailRequestDTO request = new VerifyEmailRequestDTO("123456");
-    private Token token;
+    private final VerifyEmailRequestDTO request = new VerifyEmailRequestDTO("a@test.vn", "123456");
 
     @BeforeEach
     void setUp() {
-      token = token("123456", TokenType.EMAIL_VERIFICATION);
       lenient()
-          .when(tokenRepository.findByTokenValueAndType("123456", TokenType.EMAIL_VERIFICATION))
-          .thenReturn(Optional.of(token));
+          .when(emailCodeService.verify("a@test.vn", "123456", TokenType.EMAIL_VERIFICATION))
+          .thenReturn(user);
     }
 
     @Test
@@ -183,7 +184,6 @@ class AuthFacadeImplTest extends MockitoTestBase {
       assertThat(data.isEmailVerified()).isTrue();
       assertThat(data.getAccessToken()).isEqualTo("access");
       assertThat(data.getRefreshToken()).isNotBlank();
-      verify(tokenRepository).revokeByTokenValue("123456");
       verify(eventPublisher).publishEvent(new WelcomeEmailEvent("a@test.vn", "User 1"));
       verifyNoInteractions(emailService);
     }
@@ -195,19 +195,14 @@ class AuthFacadeImplTest extends MockitoTestBase {
     }
 
     @Test
-    void rejectsBadToken() {
-      user.markDeleted();
-      assertRejected(AuthErrorCode.AUTH_INACTIVE_USER);
-      token.setExpiresAt(inHours(-1));
-      assertRejected(AuthErrorCode.AUTH_EXPIRED_TOKEN);
-      token.setRevoked(true);
-      assertRejected(AuthErrorCode.AUTH_EXPIRED_REVOKED_TOKEN);
-      request.setOtp("000000");
-      assertRejected(AuthErrorCode.AUTH_INVALID_TOKEN);
-    }
-
-    private void assertRejected(AuthErrorCode expected) {
-      assertBusinessError(expected.get(), () -> facade.verifyEmail(request));
+    void wrongCodeChangesNothing() {
+      user.setEmailVerified(false);
+      when(emailCodeService.verify("a@test.vn", "123456", TokenType.EMAIL_VERIFICATION))
+          .thenThrow(new BusinessException(AuthErrorCode.AUTH_INVALID_TOKEN.get()));
+      assertBusinessError(
+          AuthErrorCode.AUTH_INVALID_TOKEN.get(), () -> facade.verifyEmail(request));
+      assertThat(user.isEmailVerified()).isFalse();
+      verifyNoInteractions(eventPublisher, jwtService);
     }
   }
 
@@ -217,14 +212,12 @@ class AuthFacadeImplTest extends MockitoTestBase {
         new ResendVerificationEmailRequestDTO("a@test.vn");
 
     @Test
-    void revokesOldTokenAndSendsNewOne() {
+    void sendsNewCode() {
       user.setEmailVerified(false);
       when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
-      when(otpService.generateOTP()).thenReturn("654321");
+      when(emailCodeService.issue(user, TokenType.EMAIL_VERIFICATION, Duration.ofHours(24)))
+          .thenReturn("654321");
       facade.resendVerificationEmail(request);
-      verify(tokenRepository)
-          .revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
-      assertThat(savedToken().getTokenValue()).isEqualTo("654321");
       verify(emailService).sendVerificationEmail("a@test.vn", "User 1", "654321");
     }
 
@@ -290,7 +283,10 @@ class AuthFacadeImplTest extends MockitoTestBase {
     }
 
     @Test
-    void deletedUser() {
+    void deletedOrLockedUser() {
+      user.setIsActive(false);
+      assertRejected(AuthErrorCode.AUTH_INACTIVE_USER);
+      user.setIsActive(true);
       user.markDeleted();
       assertRejected(AuthErrorCode.AUTH_INACTIVE_USER);
     }
@@ -439,6 +435,19 @@ class AuthFacadeImplTest extends MockitoTestBase {
       ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
       verify(userRepository, atLeastOnce()).saveAndFlush(saved.capture());
       return saved.getValue();
+    }
+
+    @Test
+    void rejectsLockedUserWithOrWithoutLinkedAccount() {
+      googleReturns("a@test.vn");
+      user.setIsActive(false);
+      when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
+      assertBusinessError(
+          AuthErrorCode.AUTH_INACTIVE_USER.get(), () -> facade.loginWithSocial(request));
+      accountExists();
+      assertBusinessError(
+          AuthErrorCode.AUTH_INACTIVE_USER.get(), () -> facade.loginWithSocial(request));
+      verifyNoInteractions(jwtService);
     }
 
     @Test
@@ -604,7 +613,8 @@ class AuthFacadeImplTest extends MockitoTestBase {
     @BeforeEach
     void setUp() {
       token = token("cu", TokenType.REFRESH_TOKEN);
-      when(tokenRepository.findByTokenValue("cu")).thenReturn(Optional.of(token));
+      when(tokenRepository.findByTokenValueAndType("cu", TokenType.REFRESH_TOKEN))
+          .thenReturn(Optional.of(token));
     }
 
     @Test
@@ -618,13 +628,17 @@ class AuthFacadeImplTest extends MockitoTestBase {
 
     @Test
     void rejectsInvalidToken() {
+      user.setIsActive(false);
+      assertRejected(AuthErrorCode.AUTH_INACTIVE_USER);
+      user.setIsActive(true);
       user.markDeleted();
       assertRejected(AuthErrorCode.AUTH_INACTIVE_USER);
       token.setRevoked(true);
       assertRejected(AuthErrorCode.AUTH_EXPIRED_REVOKED_TOKEN);
       token.setExpiresAt(inHours(-1));
       assertRejected(AuthErrorCode.AUTH_EXPIRED_REVOKED_TOKEN);
-      when(tokenRepository.findByTokenValue("cu")).thenReturn(Optional.empty());
+      when(tokenRepository.findByTokenValueAndType("cu", TokenType.REFRESH_TOKEN))
+          .thenReturn(Optional.empty());
       assertRejected(AuthErrorCode.AUTH_INVALID_TOKEN);
     }
 
@@ -635,7 +649,7 @@ class AuthFacadeImplTest extends MockitoTestBase {
 
   @Test
   void forgotPasswordFlow() {
-    when(forgotPasswordService.verifyResetCode("123456")).thenReturn("reset");
+    when(forgotPasswordService.verifyResetCode("a@test.vn", "123456")).thenReturn("reset");
     var reset =
         ResetPasswordRequestDTO.builder()
             .resetToken("reset")
@@ -651,7 +665,7 @@ class AuthFacadeImplTest extends MockitoTestBase {
         .isEqualTo(15);
     assertThat(
             facade
-                .verifyResetCode(new VerifyResetCodeRequestDTO("123456"))
+                .verifyResetCode(new VerifyResetCodeRequestDTO("a@test.vn", "123456"))
                 .getData()
                 .getResetToken())
         .isEqualTo("reset");
