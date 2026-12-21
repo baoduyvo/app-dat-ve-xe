@@ -12,11 +12,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
 
-  Optional<User> findByEmail(String phoneNumber);
+  /** Không phân biệt chữ hoa, chữ thường */
+  @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
+  Optional<User> findByEmail(@Param("email") String email);
 
   Optional<User> findByPhoneNumber(String phoneNumber);
-
-  boolean existsByEmailIsNotNullAndEmail(String email);
 
   boolean existsByPhoneNumber(String phoneNumber);
 
@@ -28,12 +28,12 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
       """
          SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END
          FROM User u
-         WHERE u.email = :email
+         WHERE LOWER(u.email) = LOWER(:email)
     """)
   boolean existsByEmail(@Param("email") String email);
 
   @Query("""
-        SELECT u FROM User u WHERE u.email = :email
+        SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)
     """)
   Optional<User> findUserByEmail(@Param("email") String email);
 
