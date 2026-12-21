@@ -67,8 +67,7 @@
 
   "register_password": "Mật khẩu",
   "register_password_required": "Vui lòng nhập mật khẩu",
-  "password_rule": "Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số",
-  "phone_rule": "Số điện thoại gồm 10 số, bắt đầu bằng 0",
+  "register_password_min_length": "Tối thiểu 6 ký tự",
 
   "register_confirm_password": "Xác nhận mật khẩu",
   "register_confirm_password_hint": "Nhập lại mật khẩu",

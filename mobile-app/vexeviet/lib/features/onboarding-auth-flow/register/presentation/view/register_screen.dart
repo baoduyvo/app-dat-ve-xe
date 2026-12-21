@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vexeviet/common/constants/app_router.dart';
 import 'package:vexeviet/common/extensions/text_style_ext.dart';
-import 'package:vexeviet/common/helpers/validator_helper.dart';
 import 'package:vexeviet/common/widgets/app_button.dart';
 import 'package:vexeviet/common/widgets/app_dialog.dart';
 import 'package:vexeviet/common/widgets/app_text_field.dart';
@@ -115,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: Icons.lock_outline,
                   validator: (v) {
                     if (v == null || v.isEmpty) return context.tr("register_password_required");
-                    if (!ValidatorHelper.isPasswordValid(v)) return context.tr("password_rule");
+                    if (v.length < 6) return context.tr("register_password_min_length");
                     return null;
                   },
                 ),
@@ -152,9 +151,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   validator: (v) {
                     if (v == null || v.isEmpty) {
                       return context.tr("register_phone_required");
-                    }
-                    if (!ValidatorHelper.isPhoneNumberValid(v)) {
-                      return context.tr("phone_rule");
                     }
                     return null;
                   },
