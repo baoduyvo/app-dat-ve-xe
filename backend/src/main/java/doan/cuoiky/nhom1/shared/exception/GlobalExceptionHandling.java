@@ -7,6 +7,7 @@ import doan.cuoiky.nhom1.shared.error.common.ApiValidationError;
 import doan.cuoiky.nhom1.shared.error.common.CommonErrorCode;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -83,6 +84,15 @@ public class GlobalExceptionHandling {
         CommonErrorCode.VALIDATION_ERROR.get().getMessage(),
         CommonErrorCode.VALIDATION_ERROR.get().getCode(),
         objResult);
+  }
+
+  @ExceptionHandler(RateLimitExceededException.class)
+  public ResponseEntity<BaseResponse<Void>> handleRateLimit(RateLimitExceededException ex) {
+
+    var response = buildErrorResponse(ex.getErrorCode());
+    return ResponseEntity.status(response.getStatusCode())
+        .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+        .body(response.getBody());
   }
 
   @ExceptionHandler(BusinessException.class)

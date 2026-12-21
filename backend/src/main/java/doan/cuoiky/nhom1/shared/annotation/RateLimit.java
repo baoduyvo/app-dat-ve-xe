@@ -5,6 +5,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Giới hạn số lần gọi API của mỗi IP: tối đa {@code capacity} lần trong {@code windowSeconds} giây
+ * gần nhất, vượt quá thì trả về HTTP 429. Chưa đặt {@code capacity} thì chưa giới hạn.
+ */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RateLimit {
@@ -13,9 +17,7 @@ public @interface RateLimit {
 
   int capacity() default 0;
 
-  int refillTokens() default 0;
-
-  int refillDuration() default 0;
+  int windowSeconds() default 3600;
 
   enum Type {
     OAUTH_CALLBACK,

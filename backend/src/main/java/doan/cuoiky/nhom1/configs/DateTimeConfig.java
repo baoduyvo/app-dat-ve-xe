@@ -1,6 +1,7 @@
 package doan.cuoiky.nhom1.configs;
 
 import jakarta.annotation.PostConstruct;
+import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 import java.util.TimeZone;
 import org.springframework.context.annotation.Bean;
@@ -16,6 +17,11 @@ public class DateTimeConfig {
   @PostConstruct
   public void init() {
     TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+  }
+
+  @Bean
+  public Clock clock() {
+    return Clock.systemDefaultZone();
   }
 
   @Bean
