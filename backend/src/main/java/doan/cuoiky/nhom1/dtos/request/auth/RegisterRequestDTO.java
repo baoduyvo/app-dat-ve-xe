@@ -22,8 +22,8 @@ public class RegisterRequestDTO {
   @JsonDeserialize(using = EmailDeserializer.class)
   private String email;
 
-  @NotBlank(message = "${password.required}")
-  @Pattern(regexp = RegexPattern.PASSWORD, message = "${password.invalid}")
+  @NotBlank(message = "{password.required}")
+  @Pattern(regexp = RegexPattern.PASSWORD, message = "{password.invalid}")
   private String password;
 
   @NotBlank(message = "${fullName.required}")

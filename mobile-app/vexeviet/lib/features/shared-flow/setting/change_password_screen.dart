@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vexeviet/common/extensions/text_style_ext.dart';
 import 'package:vexeviet/common/helpers/toast_helper.dart';
+import 'package:vexeviet/common/helpers/validator_helper.dart';
 import 'package:vexeviet/common/widgets/app_button.dart';
 import 'package:vexeviet/common/widgets/app_scaffold.dart';
 import 'package:vexeviet/common/widgets/app_text_field.dart';
@@ -99,8 +100,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       if (v == null || v.isEmpty) {
                         return "Vui lòng nhập mật khẩu mới";
                       }
-                      if (v.length < 8) {
-                        return "Mật khẩu phải có ít nhất 8 ký tự";
+                      if (!ValidatorHelper.isPasswordValid(v)) {
+                        return "Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số";
                       }
                       return null;
                     },

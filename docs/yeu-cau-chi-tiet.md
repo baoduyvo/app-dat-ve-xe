@@ -47,7 +47,7 @@
 - [x] Tạo user_loyalty record với tier BRONZE, points = 0
 - [x] Return response chứa user info + tokens
 - [x] `A@x.com` và `a@x.com` được coi là cùng một email
-- [ ] Mật khẩu thiếu chữ hoa, chữ thường hoặc số thì bị từ chối
+- [x] Mật khẩu thiếu chữ hoa, chữ thường hoặc số thì bị từ chối
 - [x] Số điện thoại không đủ 10 số hoặc không bắt đầu bằng 0 thì bị từ chối
 - [ ] Chưa đồng ý điều khoản thì không đăng ký được
 - [ ] Đăng ký lại bằng email chưa xác thực thì được gửi lại mã, mật khẩu đã lưu không bị ghi đè
@@ -330,7 +330,7 @@
 - [ ] Không xác nhận được mã nếu thiếu hoặc sai email
 - [ ] Nhập sai 5 lần thì mã đúng cũng không dùng được nữa
 - [ ] Không thể biết email nào đã đăng ký qua thông báo trả về
-- [ ] Mật khẩu mới không đạt quy tắc thì bị từ chối
+- [x] Mật khẩu mới không đạt quy tắc thì bị từ chối
 - [ ] Đổi xong thì các phiên đăng nhập cũ không gia hạn được nữa
 
 ---

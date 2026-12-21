@@ -69,7 +69,7 @@ class AuthControllerTest extends ControllerTestBase {
             json(
                 post("/api/v1/auth/register"),
                 """
-                {"email":"a@test.vn","password":"matkhau123","confirmPassword":"matkhau123",
+                {"email":"a@test.vn","password":"Matkhau123","confirmPassword":"Matkhau123",
                  "fullName":"An","phoneNumber":"0900000001"}
                 """))
         .andExpect(status().isCreated());
@@ -121,7 +121,7 @@ class AuthControllerTest extends ControllerTestBase {
             json(
                 post("/api/v1/auth/reset-password"),
                 """
-                {"resetToken":"t","newPassword":"matkhaumoi","confirmNewPassword":"matkhaumoi"}
+                {"resetToken":"t","newPassword":"Matkhaumoi1","confirmNewPassword":"Matkhaumoi1"}
                 """))
         .andExpect(status().isOk());
     verify(authFacade).resetPassword(any());

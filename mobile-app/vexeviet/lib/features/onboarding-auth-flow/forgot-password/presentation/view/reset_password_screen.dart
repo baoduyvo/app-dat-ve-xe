@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vexeviet/common/constants/app_router.dart';
 import 'package:vexeviet/common/extensions/text_style_ext.dart';
 import 'package:vexeviet/common/helpers/toast_helper.dart';
+import 'package:vexeviet/common/helpers/validator_helper.dart';
 import 'package:vexeviet/common/widgets/app_button.dart';
 import 'package:vexeviet/common/widgets/app_dialog.dart';
 import 'package:vexeviet/common/widgets/app_text_field.dart';
@@ -152,8 +153,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     if (v == null || v.isEmpty) {
                       return context.tr('reset_password_new_password_error');
                     }
-                    if (v.length < 6) {
-                      return context.tr('reset_password_new_password_rule');
+                    if (!ValidatorHelper.isPasswordValid(v)) {
+                      return context.tr('password_rule');
                     }
                     return null;
                   },

@@ -67,7 +67,8 @@
 
   "register_password": "Password",
   "register_password_required": "Please enter your password",
-  "register_password_min_length": "Minimum 6 characters",
+  "password_rule": "At least 8 characters with uppercase, lowercase and a number",
+  "phone_rule": "Phone number must have 10 digits and start with 0",
 
   "register_confirm_password": "Confirm password",
   "register_confirm_password_hint": "Re-enter password",

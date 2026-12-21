@@ -67,7 +67,8 @@
 
   "register_password": "पासवर्ड",
   "register_password_required": "कृपया पासवर्ड दर्ज करें",
-  "register_password_min_length": "न्यूनतम 6 अक्षर",
+  "password_rule": "कम से कम 8 अक्षर, जिनमें बड़ा अक्षर, छोटा अक्षर और अंक हों",
+  "phone_rule": "फ़ोन नंबर 10 अंकों का हो और 0 से शुरू हो",
 
   "register_confirm_password": "पासवर्ड की पुष्टि करें",
   "register_confirm_password_hint": "पासवर्ड फिर से दर्ज करें",
