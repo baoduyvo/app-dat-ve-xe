@@ -17,8 +17,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class VerifyOTPRequestDTO {
 
-  @NotBlank(message = "${phone.required}")
-  @Pattern(regexp = RegexPattern.PHONE, message = "${phone.invalid}")
+  @NotBlank(message = "{phone.required}")
+  @Pattern(regexp = RegexPattern.PHONE, message = "{phone.invalid}")
   private String phoneNumber;
 
   @NotBlank(message = "${otp.required}")

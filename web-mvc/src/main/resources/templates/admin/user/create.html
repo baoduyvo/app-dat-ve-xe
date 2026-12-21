@@ -31,7 +31,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Phone</label>
-                        <input class="form-control" type="text" th:field="*{phone}" required>
+                        <input class="form-control" type="text" th:field="*{phone}" pattern="0[0-9]{9}" title="Số điện thoại gồm 10 số, bắt đầu bằng 0" required>
                     </div>
 
                     <div class="col-md-6">

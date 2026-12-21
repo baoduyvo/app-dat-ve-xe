@@ -29,8 +29,8 @@ public class RegisterRequestDTO {
   @NotBlank(message = "${fullName.required}")
   private String fullName;
 
-  @NotBlank(message = "${phone.required}}")
-  @Pattern(regexp = RegexPattern.PHONE, message = "${phone.invalid}")
+  @NotBlank(message = "{phone.required}")
+  @Pattern(regexp = RegexPattern.PHONE, message = "{phone.invalid}")
   private String phoneNumber;
 
   @NotBlank(message = "${confirmPassword.required}")

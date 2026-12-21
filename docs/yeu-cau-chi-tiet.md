@@ -48,7 +48,7 @@
 - [x] Return response chứa user info + tokens
 - [x] `A@x.com` và `a@x.com` được coi là cùng một email
 - [ ] Mật khẩu thiếu chữ hoa, chữ thường hoặc số thì bị từ chối
-- [ ] Số điện thoại không đủ 10 số hoặc không bắt đầu bằng 0 thì bị từ chối
+- [x] Số điện thoại không đủ 10 số hoặc không bắt đầu bằng 0 thì bị từ chối
 - [ ] Chưa đồng ý điều khoản thì không đăng ký được
 - [ ] Đăng ký lại bằng email chưa xác thực thì được gửi lại mã, mật khẩu đã lưu không bị ghi đè
 - [ ] Dịch vụ email bị lỗi thì tài khoản vẫn được tạo

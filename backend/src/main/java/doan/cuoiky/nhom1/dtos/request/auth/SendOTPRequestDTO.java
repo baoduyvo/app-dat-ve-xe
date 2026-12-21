@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SendOTPRequestDTO {
 
-  @NotBlank(message = "${phone.required}")
-  @Pattern(regexp = RegexPattern.PHONE, message = "${phone.invalid}")
+  @NotBlank(message = "{phone.required}")
+  @Pattern(regexp = RegexPattern.PHONE, message = "{phone.invalid}")
   private String phoneNumber;
 }

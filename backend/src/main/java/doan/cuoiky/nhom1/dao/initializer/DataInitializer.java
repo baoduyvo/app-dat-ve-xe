@@ -41,7 +41,7 @@ public class DataInitializer implements ApplicationRunner {
   public void createAccountAdmin() {
     String username = "Admin";
     String email = "vexeviet@gmail.com";
-    String phone = "012345678";
+    String phone = "0123456789";
     String password = "Abcd1234!";
     String fullname = "Admin vexeviet";
     String avatar = "default.png";
