@@ -22,8 +22,8 @@ public class UserCreateRequestDTO {
   private String fullName;
 
   @NotBlank(message = "Phone number cannot be blank")
-  @Pattern(regexp = PHONE, message = "Invalid phone number")
-  @Schema(example = "091234567", defaultValue = "091234567")
+  @Pattern(regexp = PHONE, message = "{phone.invalid}")
+  @Schema(example = "0912345678", defaultValue = "0912345678")
   private String phone;
 
   @NotNull(message = "Please Enter Password")

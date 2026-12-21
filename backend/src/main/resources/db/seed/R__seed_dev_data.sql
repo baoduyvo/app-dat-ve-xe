@@ -17,7 +17,7 @@ INSERT INTO roles(role_id,role_name,description,created_at,updated_at,version,uu
 PERFORM setval('role_sequence',4);
 
 INSERT INTO users(user_id,user_name,email,phone_number,password_hash,full_name,avatar_url,is_email_verified,is_phone_verified,is_active,created_at,updated_at,version,uuid,is_deleted) VALUES
-(1,'Admin','vexeviet@gmail.com','012345678','$2a$10$eFmhIh5ppxavZnXm8Uki/uW5UDc57RjfVgxw7IF6qTmSgmNnXL7e.','Admin vexeviet','default.png',true,true,true,now(),now(),0,gen_random_uuid(),false);
+(1,'Admin','vexeviet@gmail.com','0123456789','$2a$10$eFmhIh5ppxavZnXm8Uki/uW5UDc57RjfVgxw7IF6qTmSgmNnXL7e.','Admin vexeviet','default.png',true,true,true,now(),now(),0,gen_random_uuid(),false);
 INSERT INTO user_roles(user_roles_id,assigned_at,user_id,assigned_by,role_id)
 SELECT nextval('user_role_sequence'),now(),1,1,role_id FROM roles ORDER BY role_id;
 
