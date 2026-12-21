@@ -143,6 +143,7 @@ public class User extends BaseEntity<Long> {
   @OneToMany(mappedBy = "requestedByUser", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<Refund> requestedByUsers = new ArrayList<>();
 
+  @PrePersist
   @PreUpdate
   void normalizeEmail() {
     email = EmailUtils.normalize(email);
