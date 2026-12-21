@@ -14,6 +14,12 @@ public class APIClient {
 
     private static Retrofit retrofit = null;
 
+    /** Địa chỉ backend, đổi bằng biến môi trường BACKEND_BASE_URL (dùng khi chạy Docker) */
+    private static String baseUrl() {
+        String url = System.getenv().getOrDefault("BACKEND_BASE_URL", "http://localhost:8888/");
+        return url.endsWith("/") ? url : url + "/";
+    }
+
     public static Retrofit getClient() {
         if (retrofit == null) {
 
@@ -35,7 +41,7 @@ public class APIClient {
                     .build();
 
             retrofit = new Retrofit.Builder()
-                    .baseUrl("http://localhost:8888/")
+                    .baseUrl(baseUrl())
                     .addConverterFactory(
                             GsonConverterFactory.create(
                                     new GsonBuilder().setDateFormat("dd/MM/yyyy").create()

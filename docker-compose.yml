@@ -1,0 +1,91 @@
+# Chạy toàn bộ dự án ở máy cá nhân:  docker compose up -d --build
+# Khóa bí mật (JWT, VNPay, email...) đọc từ backend/.env, xem mẫu backend/.env.example
+# Đổi cổng khi bị trùng, ví dụ:      BACKEND_PORT=8889 docker compose up -d
+name: vexeviet
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vexeviet
+      POSTGRES_USER: vexeviet
+      POSTGRES_PASSWORD: vexeviet
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vexeviet -d vexeviet"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    # Image chính thức minio/minio không còn tải được, nên cài từ kho gói của Alpine
+    build:
+      dockerfile_inline: |
+        FROM alpine:3.23
+        RUN apk add --no-cache minio
+    restart: unless-stopped
+    command: minio server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      # Link ảnh trong code đang cố định là localhost:9000
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env
+        format: raw
+    # Các giá trị dưới đây thay cho giá trị trong .env vì chạy trong mạng Docker
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      TZ: Asia/Ho_Chi_Minh
+      DATABASE_URL: jdbc:postgresql://postgres:5432/vexeviet
+      DATABASE_USERNAME: vexeviet
+      DATABASE_PASSWORD: vexeviet
+      MINIO_URL: http://minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+    ports:
+      - "${BACKEND_PORT:-8888}:8888"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8888"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 90s
+
+  web-mvc:
+    build: ./web-mvc
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      BACKEND_BASE_URL: http://backend:8888/
+    ports:
+      - "${WEB_PORT:-8081}:8081"
+
+volumes:
+  postgres-data:
+  minio-data:
