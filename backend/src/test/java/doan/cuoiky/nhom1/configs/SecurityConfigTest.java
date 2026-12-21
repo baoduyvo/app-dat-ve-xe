@@ -166,7 +166,7 @@ class SecurityConfigTest {
     @Bean
     AuthController authController() {
       return new AuthController(
-          mock(AuthFacade.class), null, new OAuthStateService(), null, null, Map.of());
+          mock(AuthFacade.class), null, null, new OAuthStateService(), null, null, Map.of());
     }
   }
 }

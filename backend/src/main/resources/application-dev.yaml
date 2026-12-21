@@ -129,6 +129,10 @@ app:
     # Bundle ID của app iOS, nhiều ID thì cách nhau bằng dấu phẩy. Để trống thì tắt đăng nhập Apple
     client-ids: ${APPLE_CLIENT_ID:}
 
+  captcha:
+    # Secret key của Cloudflare Turnstile. Để trống thì tắt CAPTCHA
+    secret-key: ${CAPTCHA_SECRET_KEY:}
+
   rate-limit:
     # Để trống: dùng IP của kết nối
     client-ip-header: ${CLIENT_IP_HEADER:}

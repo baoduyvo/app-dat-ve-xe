@@ -6,6 +6,7 @@ import doan.cuoiky.nhom1.shared.json.EmailDeserializer;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -35,4 +36,8 @@ public class RegisterRequestDTO {
 
   @NotBlank(message = "${confirmPassword.required}")
   private String confirmPassword;
+
+  /** Chỉ cần gửi sau khi API trả về lỗi AUTH.040. */
+  @Size(max = 4096, message = "{captcha.invalid}")
+  private String captchaToken;
 }

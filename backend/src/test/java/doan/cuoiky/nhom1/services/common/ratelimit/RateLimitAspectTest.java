@@ -1,14 +1,11 @@
 package doan.cuoiky.nhom1.services.common.ratelimit;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import doan.cuoiky.nhom1.configs.properties.RateLimitProperties;
-import doan.cuoiky.nhom1.controllers.auth.AuthController;
-import doan.cuoiky.nhom1.dtos.request.auth.RegisterRequestDTO;
 import doan.cuoiky.nhom1.shared.annotation.RateLimit;
 import doan.cuoiky.nhom1.shared.exception.GlobalExceptionHandling;
 import jakarta.validation.Valid;
@@ -70,16 +67,6 @@ class RateLimitAspectTest {
     for (int i = 0; i < 5; i++) {
       call("/limited", "a", "10.0.0.1").andExpect(status().isOk());
     }
-  }
-
-  @Test
-  void registerAllowsFiveCallsPerHour() throws Exception {
-    RateLimit limit =
-        AuthController.class
-            .getMethod("register", RegisterRequestDTO.class)
-            .getAnnotation(RateLimit.class);
-    assertThat(limit.capacity()).isEqualTo(5);
-    assertThat(limit.windowSeconds()).isEqualTo(3600);
   }
 
   private ResultActions call(String path, String name, String ip) throws Exception {

@@ -8,6 +8,7 @@ import doan.cuoiky.nhom1.dtos.reponse.auth.*;
 import doan.cuoiky.nhom1.dtos.request.auth.*;
 import doan.cuoiky.nhom1.facade.auth.AuthFacade;
 import doan.cuoiky.nhom1.services.auth.OAuthStateService;
+import doan.cuoiky.nhom1.services.auth.RegistrationGuard;
 import doan.cuoiky.nhom1.services.auth.oauth.OAuthProviderHandler;
 import doan.cuoiky.nhom1.shared.annotation.ApiOrder;
 import doan.cuoiky.nhom1.shared.annotation.RateLimit;
@@ -22,6 +23,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -42,6 +44,7 @@ import org.springframework.web.servlet.ModelAndView;
 public class AuthController {
 
   private final AuthFacade authFacade;
+  private final RegistrationGuard registrationGuard;
 
   private final JwtProperties jwtProperties;
   private final OAuthStateService oauthStateService;
@@ -58,14 +61,17 @@ public class AuthController {
   @ApiResponses(
       value = {
         @ApiResponse(responseCode = "201", description = "Registration successful"),
+        @ApiResponse(
+            responseCode = "403",
+            description = "AUTH.040: resend with captchaToken, too many registrations"),
         @ApiResponse(responseCode = "429", description = "More than 5 registrations/hour per IP"),
       })
-  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 5, windowSeconds = 3600)
   @PostMapping("/register")
   @ApiOrder(value = 1)
   public ResponseEntity<BaseResponse<RegisterResponseDTO>> register(
-      @Valid @RequestBody RegisterRequestDTO request) {
+      @Valid @RequestBody RegisterRequestDTO request, HttpServletRequest httpRequest) {
 
+    registrationGuard.check(httpRequest, request.getCaptchaToken());
     BaseResponse<RegisterResponseDTO> response = authFacade.register(request);
     return ResponseEntity.status(HttpStatus.CREATED).body(response);
   }
