@@ -1,4 +1,10 @@
 spring:
+  # Tu doc file .env, du chay tu thu muc goc hay tu thu muc backend
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:./backend/.env[.properties]
+
   base-url:
     backend: ${BACKEND_URL}
     frontend: ${FRONTEND_URL}
@@ -82,7 +88,7 @@ open:
 
 # JWT
 jwt:
-  secret: ${JWT_BASE64_SECRET}
+  base64-secret: ${JWT_BASE64_SECRET}
   expiration-ms: ${JWT_EXPIRATION_MS}
   refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS}
 
@@ -120,13 +126,14 @@ app:
     expiry-minutes: 5
     max-attempts: 3
 
-  minio:
-    url: ${MINIO_URL}
-    access-key: ${MINIO_ACCESS_KEY}
-    secret-key: ${MINIO_SECRET_KEY}
-    bucket-name: ${MINIO_BUCKET_NAME}
-    region: us-east-1
-    secure: false
+# MinIO
+minio:
+  url: ${MINIO_URL}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket-name: ${MINIO_BUCKET_NAME}
+  region: us-east-1
+  secure: false
 
 # Resend
 resend:
