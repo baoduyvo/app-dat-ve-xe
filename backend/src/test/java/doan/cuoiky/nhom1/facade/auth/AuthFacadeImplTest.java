@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -37,6 +38,7 @@ import doan.cuoiky.nhom1.dtos.request.auth.SendOTPRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyEmailRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyOTPRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyResetCodeRequestDTO;
+import doan.cuoiky.nhom1.services.auth.AppleAuthService;
 import doan.cuoiky.nhom1.services.auth.ForgotPasswordService;
 import doan.cuoiky.nhom1.services.auth.GoogleAuthService;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
@@ -49,7 +51,9 @@ import doan.cuoiky.nhom1.shared.enums.auth.SocialProvider;
 import doan.cuoiky.nhom1.shared.enums.auth.TokenType;
 import doan.cuoiky.nhom1.shared.error.auth.AuthErrorCode;
 import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
+import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import doan.cuoiky.nhom1.support.MockitoTestBase;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
@@ -82,6 +86,8 @@ class AuthFacadeImplTest extends MockitoTestBase {
   @Mock ForgotPasswordService forgotPasswordService;
   @Mock SocialAccountRepository socialAccountRepository;
   @Mock GoogleAuthService googleAuthService;
+  @Mock AppleAuthService appleAuthService;
+  @Mock EntityManager entityManager;
   @Mock OTPService otpService;
   @Mock EmailService emailService;
   @Mock ApplicationEventPublisher eventPublisher;
@@ -297,7 +303,7 @@ class AuthFacadeImplTest extends MockitoTestBase {
   @Nested
   class LoginWithSocial {
     private final LoginWithSocialRequestDTO request =
-        new LoginWithSocialRequestDTO("google-token", SocialProvider.GOOGLE);
+        new LoginWithSocialRequestDTO("google-token", SocialProvider.GOOGLE, null, null);
     private final UserSocialAccount account = UserSocialAccount.builder().user(user).build();
 
     private void googleReturns(String email) {
@@ -332,16 +338,107 @@ class AuthFacadeImplTest extends MockitoTestBase {
       verify(userRepository, never()).save(any());
     }
 
+    @Test
+    void createsClientWhenNoneMatches() {
+      Role role = clientRoleExists();
+      googleReturns("moi@test.vn");
+      facade.loginWithSocial(request);
+      User created = createdUser();
+      assertThat(created.getFullName()).isEqualTo("Ten Google");
+      assertThat(created.isEmailVerified()).isTrue();
+      assertThat(created.getUserRolesAssigned())
+          .extracting(UserRole::getRole)
+          .containsExactly(role);
+      verify(entityManager).refresh(created);
+    }
+
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {"", "moi@test.vn"})
-    void createsUserWhenNoneMatches(String email) {
+    @ValueSource(strings = {""})
+    void cannotCreateUserWithoutEmail(String email) {
       googleReturns(email);
+      assertBusinessError(
+          AuthErrorCode.AUTH_PROVIDER_EMAIL_NOT_VERIFIED.get(),
+          () -> facade.loginWithSocial(request));
+      verify(userRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void ownerOfEmailTakesOverUnverifiedAccount() {
+      googleReturns("a@test.vn");
+      when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
+      user.setEmailVerified(false);
+      user.setPhoneNumber("0911111111");
       facade.loginWithSocial(request);
+      assertThat(user.isEmailVerified()).isTrue();
+      assertThat(user.getPasswordHash()).isNull();
+      assertThat(user.getPhoneNumber()).isNull();
+      verify(tokenRepository)
+          .revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
+    }
+
+    @Test
+    void unverifiedOperatorKeepsPassword() {
+      googleReturns("a@test.vn");
+      when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
+      user.setRoles(Set.of(Role.builder().roleName("OPERATOR").build()));
+      user.setEmailVerified(false);
+      facade.loginWithSocial(request);
+      assertThat(user.isEmailVerified()).isTrue();
+      assertThat(user.getPasswordHash()).isEqualTo("hash-1");
+    }
+
+    @Test
+    void appleKeepsNameAndAvatarOfExistingAccount() {
+      appleReturns("a@test.vn");
+      when(socialAccountRepository.findByProviderAndProviderUserId(SocialProvider.APPLE, "A1"))
+          .thenReturn(Optional.of(account));
+      user.setAvatarUrl("http://cu.png");
+      request.setFullName("Ten Khac");
+      facade.loginWithSocial(request);
+      assertThat(user.getFullName()).isEqualTo("User 1");
+      assertThat(user.getAvatarUrl()).isEqualTo("http://cu.png");
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        value = {"' Nguyen An ', Nguyen An", "' ', Khách hàng", "null, Khách hàng"},
+        nullValues = "null")
+    void appleNameComesFromTheApp(String name, String expected) {
+      clientRoleExists();
+      appleReturns("moi@test.vn");
+      request.setFullName(name);
+      facade.loginWithSocial(request);
+      assertThat(createdUser().getFullName()).isEqualTo(expected);
+      assertThat(createdUser().getAvatarUrl()).isEqualTo("default.png");
+    }
+
+    @Test
+    void appleErrorIsReportedAsIs() {
+      request.setProvider(SocialProvider.APPLE);
+      when(appleAuthService.verifyToken("google-token", null))
+          .thenThrow(new BusinessException(AuthErrorCode.AUTH_PROVIDER_CONNECTION_ERROR.get()));
+      assertBusinessError(
+          AuthErrorCode.AUTH_PROVIDER_CONNECTION_ERROR.get(),
+          () -> facade.loginWithSocial(request));
+    }
+
+    private void appleReturns(String email) {
+      request.setProvider(SocialProvider.APPLE);
+      request.setNonce("n");
+      when(appleAuthService.verifyToken("google-token", "n"))
+          .thenReturn(
+              SocialUserResponseDTO.builder()
+                  .provider("APPLE")
+                  .providerUserId("A1")
+                  .email(email)
+                  .build());
+    }
+
+    private User createdUser() {
       ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-      verify(userRepository).save(saved.capture());
-      assertThat(saved.getValue().getFullName()).isEqualTo("Ten Google");
-      assertThat(saved.getValue().isEmailVerified()).isEqualTo("moi@test.vn".equals(email));
+      verify(userRepository, atLeastOnce()).saveAndFlush(saved.capture());
+      return saved.getValue();
     }
 
     @Test
@@ -418,6 +515,7 @@ class AuthFacadeImplTest extends MockitoTestBase {
 
     @Test
     void createsNewUser() {
+      clientRoleExists();
       when(googleAuthService.verifyAuthorizationCode("code")).thenReturn(socialUser("moi@test.vn"));
       assertThat(facade.loginWithGoogleOAuth2("code").getData().getUser().getEmail())
           .isEqualTo("moi@test.vn");
@@ -578,6 +676,12 @@ class AuthFacadeImplTest extends MockitoTestBase {
 
   private Token token(String value, TokenType type) {
     return Token.builder().tokenValue(value).type(type).expiresAt(inHours(1)).user(user).build();
+  }
+
+  private Role clientRoleExists() {
+    Role role = Role.builder().roleName("CLIENT").build();
+    when(roleRepository.findByRoleName("CLIENT")).thenReturn(Optional.of(role));
+    return role;
   }
 
   private static SocialUserResponseDTO socialUser(String email) {

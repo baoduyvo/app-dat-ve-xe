@@ -13,6 +13,7 @@ import doan.cuoiky.nhom1.dtos.reponse.user.SocialUserResponseDTO;
 import doan.cuoiky.nhom1.dtos.reponse.user.UserLoginResponseDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.*;
 import doan.cuoiky.nhom1.facade.BaseFacade;
+import doan.cuoiky.nhom1.services.auth.AppleAuthService;
 import doan.cuoiky.nhom1.services.auth.ForgotPasswordService;
 import doan.cuoiky.nhom1.services.auth.GoogleAuthService;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
@@ -27,6 +28,7 @@ import doan.cuoiky.nhom1.shared.enums.auth.TokenType;
 import doan.cuoiky.nhom1.shared.error.auth.AuthErrorCode;
 import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -49,6 +51,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Component
 @Slf4j
@@ -57,6 +60,8 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
   @Getter(AccessLevel.PROTECTED)
   private final UserRepository userRepository;
+
+  private static final String DEFAULT_FULL_NAME = "Khách hàng";
 
   private final RoleRepository roleRepository;
   private final TokenRepository tokenRepository;
@@ -71,6 +76,8 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
   private final SocialAccountRepository socialAccountRepository;
   private final GoogleAuthService googleAuthService;
+  private final AppleAuthService appleAuthService;
+  private final EntityManager entityManager;
 
   private final OTPService otpService;
   private final EmailService emailService;
@@ -92,10 +99,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
       throw new BusinessException(UserErrorCode.USER_PHONE_NUMBER_ALREADY_EXISTS.get());
     }
 
-    Role clientRole =
-        roleRepository
-            .findByRoleName(DefaultRoleName.CLIENT.name())
-            .orElseThrow(() -> new RuntimeException("Role CLIENT not found"));
+    Role clientRole = getClientRole();
 
     User user =
         User.builder()
@@ -292,8 +296,13 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
       if (socialAccount != null) {
         user = socialAccount.getUser();
 
-        user.setAvatarUrl(socialInfo.getAvatarUrl());
-        user.setFullName(socialInfo.getName());
+        // Apple không gửi ảnh và tên, giữ nguyên thông tin đang có
+        if (socialInfo.getAvatarUrl() != null) {
+          user.setAvatarUrl(socialInfo.getAvatarUrl());
+        }
+        if (socialInfo.getName() != null) {
+          user.setFullName(socialInfo.getName());
+        }
 
         if (user.isDeleted()) {
           throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
@@ -305,6 +314,12 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
         updateSocialAccountLastLogin(socialAccount);
       } else {
+        if (request.getProvider() == SocialProvider.APPLE) {
+          socialInfo.setName(
+              StringUtils.hasText(request.getFullName())
+                  ? request.getFullName().trim()
+                  : DEFAULT_FULL_NAME);
+        }
         user = findOrCreateUser(socialInfo);
         createSocialAccount(user, socialInfo);
       }
@@ -343,6 +358,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
           throw new BusinessException(AuthErrorCode.AUTH_PROVIDER_CONNECTION_ERROR.get());
         }
       }
+      case APPLE -> result = appleAuthService.verifyToken(request.getToken(), request.getNonce());
       default -> {
         log.warn("Unsupported provider: {}", provider);
         throw new BusinessException(AuthErrorCode.AUTH_PROVIDER_CONNECTION_ERROR.get());
@@ -353,19 +369,51 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
   }
 
   private User findOrCreateUser(SocialUserResponseDTO socialInfo) {
-    if (socialInfo.getEmail() != null && !socialInfo.getEmail().isEmpty()) {
-      return userRepository
-          .findByEmail(socialInfo.getEmail())
-          .orElseGet(() -> createNewUser(socialInfo));
-    } else {
-      return createNewUser(socialInfo);
+    if (!StringUtils.hasText(socialInfo.getEmail())) {
+      throw new BusinessException(AuthErrorCode.AUTH_PROVIDER_EMAIL_NOT_VERIFIED.get());
     }
+    return userRepository
+        .findByEmail(socialInfo.getEmail())
+        .map(this::claimUnverifiedUser)
+        .orElseGet(() -> createNewUser(socialInfo));
+  }
+
+  /**
+   * Google/Apple đã xác nhận khách là chủ email. Tài khoản chưa xác thực có thể do người khác đăng
+   * ký trước bằng email này, nên phải bỏ mật khẩu và số điện thoại cũ để họ không vào được nữa.
+   */
+  private User claimUnverifiedUser(User user) {
+    if (user.isEmailVerified() || user.isDeleted()) {
+      return user;
+    }
+    tokenRepository.revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
+    user.setEmailVerified(true);
+    // Tài khoản nhà xe, quản trị do admin tạo nên giữ nguyên mật khẩu
+    if (user.getRoles().isEmpty() || user.hasRole(DefaultRoleName.CLIENT)) {
+      user.setPasswordHash(null);
+      if (!user.isPhoneVerified()) {
+        user.setPhoneNumber(null);
+      }
+    }
+    return userRepository.save(user);
+  }
+
+  private Role getClientRole() {
+    return roleRepository
+        .findByRoleName(DefaultRoleName.CLIENT.name())
+        .orElseThrow(() -> new RuntimeException("Role CLIENT not found"));
   }
 
   private User createNewUser(SocialUserResponseDTO info) {
 
     User user = userMapper.toUserFromSocialResponseDTO(info);
-    return userRepository.save(user);
+    user.getUserRolesAssigned()
+        .add(UserRole.builder().user(user).role(getClientRole()).assignedAt(Instant.now()).build());
+    userRepository.saveAndFlush(user);
+
+    // Nạp lại để user.getRoles() có vai trò vừa gán, dùng khi tạo token
+    entityManager.refresh(user);
+    return user;
   }
 
   private void createSocialAccount(User user, SocialUserResponseDTO info) {
