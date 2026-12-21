@@ -58,7 +58,6 @@
 
 **Mở rộng (làm sau)**:
 - CAPTCHA khi phát hiện đăng ký hàng loạt
-- Đăng nhập bằng Apple (nên có nếu phát hành trên App Store cùng với đăng nhập Google)
 - Mã giới thiệu và điểm thưởng cho thành viên mới
 
 ---
@@ -335,11 +334,13 @@
 
 ---
 
-#### FR-CUS-013: Đăng nhập bằng Google và số điện thoại
+#### FR-CUS-013: Đăng nhập bằng Google, Apple và số điện thoại
 **Mô tả**: Khách hàng đăng nhập không cần mật khẩu
 
 **Yêu cầu chi tiết**:
 - **Google**: Chỉ nhận tài khoản Google đã xác thực email
+- **Apple** (cần có khi phát hành trên App Store cùng với đăng nhập Google): app iOS gửi identity token, backend kiểm tra chữ ký, app nhận token (Bundle ID), thời hạn và nonce. Khách ẩn email thì dùng email chuyển tiếp của Apple
+- Email đã có tài khoản nhưng chưa xác thực: người đăng nhập bằng Google/Apple nhận tài khoản đó, mật khẩu và số điện thoại chưa xác thực bị xóa
 - **Số điện thoại**: Gửi OTP 6 số qua SMS, hết hạn sau 5 phút, sai 3 lần thì khóa số đó 1 giờ
 - Lần đầu đăng nhập thì tự tạo tài khoản và gán vai trò khách hàng (CLIENT)
 - Facebook: ẩn trên app và từ chối ở API cho đến khi làm xong
@@ -347,7 +348,9 @@
 **Acceptance Criteria**:
 - [ ] Tài khoản mới tạo có vai trò CLIENT và đặt được vé ngay
 - [ ] OTP được gửi thật tới điện thoại; nếu chưa có dịch vụ SMS thì ẩn chức năng này
-- [ ] Không tạo trùng tài khoản khi email đã tồn tại
+- [x] Không tạo trùng tài khoản khi email đã tồn tại
+- [x] Backend từ chối token Apple giả, hết hạn hoặc cấp cho app khác
+- [ ] App iOS có nút đăng nhập Apple; khách xóa tài khoản thì thu hồi quyền Apple đã cấp
 - [ ] Tài khoản đang bị khóa không đăng nhập được bằng Google hoặc số điện thoại
 
 ---

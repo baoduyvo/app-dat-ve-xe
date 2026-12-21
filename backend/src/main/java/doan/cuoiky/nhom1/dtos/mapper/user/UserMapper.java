@@ -89,7 +89,7 @@ public interface UserMapper extends EntityMapper<UserResponseDTO, User> {
   @Mapping(
       target = "isEmailVerified",
       expression = "java(dto.getEmail() != null && !dto.getEmail().isEmpty())")
-  @Mapping(target = "avatarUrl", expression = "java(dto.getAvatarUrl())")
+  @Mapping(target = "avatarUrl", source = "avatarUrl", defaultValue = "default.png")
   @Mapping(target = "isPhoneVerified", constant = "false")
   @Mapping(target = "isDeleted", constant = "false")
   @Mapping(target = "fullName", source = "name")
