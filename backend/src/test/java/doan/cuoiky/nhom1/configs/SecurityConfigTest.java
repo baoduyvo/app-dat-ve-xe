@@ -30,13 +30,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -45,9 +45,14 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 /** Phân quyền thật của SecurityConfig, không cần database. */
 @SpringJUnitWebConfig(SecurityConfigTest.Config.class)
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class SecurityConfigTest {
-  @Autowired WebApplicationContext context;
+  private final WebApplicationContext context;
   private MockMvc mvc;
+
+  SecurityConfigTest(WebApplicationContext context) {
+    this.context = context;
+  }
 
   @BeforeEach
   void setUp() {

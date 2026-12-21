@@ -14,7 +14,6 @@ import doan.cuoiky.webmvc.services.OperatorService;
 import doan.cuoiky.webmvc.services.RouteService;
 import doan.cuoiky.webmvc.services.TripService;
 import doan.cuoiky.webmvc.services.VehicleService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -29,14 +28,17 @@ import java.util.List;
 @Controller
 @RequestMapping("/operator/trips")
 public class TripController {
-    @Autowired
-    private RouteService routeService;
-    @Autowired
-    private OperatorService operatorService;
-    @Autowired
-    private VehicleService vehicleService;
-    @Autowired
-    private TripService tripService;
+    private final RouteService routeService;
+    private final OperatorService operatorService;
+    private final VehicleService vehicleService;
+    private final TripService tripService;
+
+    public TripController(RouteService routeService, OperatorService operatorService, VehicleService vehicleService, TripService tripService) {
+        this.routeService = routeService;
+        this.operatorService = operatorService;
+        this.vehicleService = vehicleService;
+        this.tripService = tripService;
+    }
 
     @GetMapping
     public String index(

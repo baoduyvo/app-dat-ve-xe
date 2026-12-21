@@ -5,6 +5,7 @@ import doan.cuoiky.nhom1.dao.entities.group1.*;
 import doan.cuoiky.nhom1.dao.repositories.RoleRepository;
 import doan.cuoiky.nhom1.dao.repositories.SocialAccountRepository;
 import doan.cuoiky.nhom1.dao.repositories.TokenRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.user.UserMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
 import doan.cuoiky.nhom1.dtos.reponse.auth.*;
@@ -31,6 +32,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -51,6 +54,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @RequiredArgsConstructor
 public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final RoleRepository roleRepository;
   private final TokenRepository tokenRepository;

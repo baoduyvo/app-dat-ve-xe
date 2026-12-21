@@ -18,13 +18,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -35,16 +35,28 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** Chạy với Spring thật (transaction giả, không cần database) để kiểm tra thời điểm gửi email. */
 @SpringJUnitConfig(AccountEmailListenerTest.Config.class)
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class AccountEmailListenerTest {
 
   private static final VerificationEmailEvent VERIFICATION =
       new VerificationEmailEvent("a@test.vn", "An", "123456");
   private static final WelcomeEmailEvent WELCOME = new WelcomeEmailEvent("a@test.vn", "An");
 
-  @Autowired ApplicationEventPublisher publisher;
-  @Autowired PlatformTransactionManager transactionManager;
-  @Autowired EmailService emailService;
-  @Autowired ThreadPoolTaskExecutor emailExecutor;
+  private final ApplicationEventPublisher publisher;
+  private final PlatformTransactionManager transactionManager;
+  private final EmailService emailService;
+  private final ThreadPoolTaskExecutor emailExecutor;
+
+  AccountEmailListenerTest(
+      ApplicationEventPublisher publisher,
+      PlatformTransactionManager transactionManager,
+      EmailService emailService,
+      ThreadPoolTaskExecutor emailExecutor) {
+    this.publisher = publisher;
+    this.transactionManager = transactionManager;
+    this.emailService = emailService;
+    this.emailExecutor = emailExecutor;
+  }
 
   @BeforeEach
   void setUp() {

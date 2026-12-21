@@ -3,6 +3,7 @@ package doan.cuoiky.nhom1.facade.promotion;
 import doan.cuoiky.nhom1.dao.entities.group1.User;
 import doan.cuoiky.nhom1.dao.entities.group5.Trip;
 import doan.cuoiky.nhom1.dao.entities.group7.Promotion;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.promotion.PromotionMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
 import doan.cuoiky.nhom1.dtos.reponse.promotion.PromotionResponseDTO;
@@ -14,6 +15,8 @@ import doan.cuoiky.nhom1.services.trip.TripService;
 import doan.cuoiky.nhom1.validator.PromotionValidator;
 import java.math.BigDecimal;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -24,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class PromotionFacadeImpl extends BaseFacade implements PromotionFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final PromotionValidator promotionValidator;
   private final PromotionService promotionService;

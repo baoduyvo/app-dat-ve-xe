@@ -22,7 +22,7 @@ public abstract class MockitoTestBase {
     SecurityContextHolder.clearContext();
   }
 
-  /** BaseFacade lấy người dùng qua userRepository (field @Autowired) nên phải gán thủ công. */
+  /** Gán userRepository cho cả test không khai báo @Mock UserRepository. */
   protected void loginAs(Object target, UserRepository userRepository, User user) {
     ReflectionTestUtils.setField(target, "userRepository", userRepository);
     SecurityContextHolder.getContext()

@@ -7,18 +7,18 @@ import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import doan.cuoiky.nhom1.shared.util.SecurityUtils;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public abstract class BaseFacade {
 
-  @Autowired protected UserRepository userRepository;
+  /** Lớp con nhận UserRepository qua constructor rồi cung cấp lại ở đây. */
+  protected abstract UserRepository getUserRepository();
 
   protected User getCurrentUser() {
     String email =
         SecurityUtils.getCurrentUserLogin()
             .orElseThrow(() -> new BusinessException(AuthErrorCode.AUTH_INVALID.get()));
 
-    return userRepository
+    return getUserRepository()
         .findByEmail(email)
         .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND.get()));
   }

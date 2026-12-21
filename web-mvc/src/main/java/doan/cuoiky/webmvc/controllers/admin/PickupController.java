@@ -11,7 +11,6 @@ import doan.cuoiky.webmvc.dtos.request.admin.routes.RouteUpdateRequestDTO;
 import doan.cuoiky.webmvc.services.PickupPointService;
 import doan.cuoiky.webmvc.services.RouteService;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +21,11 @@ import java.util.List;
 @RequestMapping("/admin/pick-ups")
 public class PickupController {
 
-    @Autowired
-    private PickupPointService pickupPointService;
+    private final PickupPointService pickupPointService;
+
+    public PickupController(PickupPointService pickupPointService) {
+        this.pickupPointService = pickupPointService;
+    }
 
 
     @GetMapping("/edit/{id}")

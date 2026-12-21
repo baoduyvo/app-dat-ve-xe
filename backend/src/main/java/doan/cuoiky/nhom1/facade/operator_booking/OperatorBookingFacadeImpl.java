@@ -3,6 +3,7 @@ package doan.cuoiky.nhom1.facade.operator_booking;
 import doan.cuoiky.nhom1.dao.entities.group1.User;
 import doan.cuoiky.nhom1.dao.entities.group2.Operator;
 import doan.cuoiky.nhom1.dao.entities.group6.Booking;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.booking.OperatorBookingMapper;
 import doan.cuoiky.nhom1.dtos.reponse.BaseResponse;
 import doan.cuoiky.nhom1.dtos.reponse.operator_booking.OperatorBookingDetailResponseDTO;
@@ -16,6 +17,8 @@ import doan.cuoiky.nhom1.services.operator.OperatorService;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -27,6 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class OperatorBookingFacadeImpl extends BaseFacade implements OperatorBookingFacade {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final OperatorBookingService operatorBookingService;
   private final OperatorService operatorService;

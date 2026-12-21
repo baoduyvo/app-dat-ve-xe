@@ -12,7 +12,6 @@ import doan.cuoiky.webmvc.dtos.request.admin.routes.RouteCreateResponse;
 import doan.cuoiky.webmvc.dtos.request.admin.routes.RouteUpdateRequestDTO;
 import doan.cuoiky.webmvc.services.RouteService;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -23,8 +22,11 @@ import java.util.List;
 @RequestMapping("/admin/routes")
 public class RouteController {
 
-    @Autowired
-    private RouteService routeService;
+    private final RouteService routeService;
+
+    public RouteController(RouteService routeService) {
+        this.routeService = routeService;
+    }
 
     @GetMapping
     public String index(

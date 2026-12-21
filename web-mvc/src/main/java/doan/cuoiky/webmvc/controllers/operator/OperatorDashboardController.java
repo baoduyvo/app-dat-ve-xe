@@ -11,7 +11,6 @@ import doan.cuoiky.webmvc.dtos.reponse.operator.booking.PageResponse;
 import doan.cuoiky.webmvc.dtos.request.admin.routes.RouteCreateResponse;
 import doan.cuoiky.webmvc.dtos.request.operator.OperatorCreateRequestDTO;
 import doan.cuoiky.webmvc.services.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,16 +26,19 @@ import java.util.List;
 @RequestMapping("/operator")
 public class OperatorDashboardController {
 
-    @Autowired
-    private DashboardService dashboardService;
-    @Autowired
-    private RouteService routeService;
-    @Autowired
-    private OperatorService operatorService;
-    @Autowired
-    private TripService tripService;
-    @Autowired
-    private BookingService bookingService;
+    private final DashboardService dashboardService;
+    private final RouteService routeService;
+    private final OperatorService operatorService;
+    private final TripService tripService;
+    private final BookingService bookingService;
+
+    public OperatorDashboardController(DashboardService dashboardService, RouteService routeService, OperatorService operatorService, TripService tripService, BookingService bookingService) {
+        this.dashboardService = dashboardService;
+        this.routeService = routeService;
+        this.operatorService = operatorService;
+        this.tripService = tripService;
+        this.bookingService = bookingService;
+    }
 
     @GetMapping({"/", "/dashboard", ""})
     public String dashboard(Model model) {

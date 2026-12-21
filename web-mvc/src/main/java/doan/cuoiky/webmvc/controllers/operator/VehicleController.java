@@ -10,7 +10,6 @@ import doan.cuoiky.webmvc.dtos.reponse.operator.seat.SeatReponseDTO;
 import doan.cuoiky.webmvc.dtos.request.admin.vehicle.VehicleCreateRequestDTO;
 import doan.cuoiky.webmvc.services.RouteService;
 import doan.cuoiky.webmvc.services.VehicleService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,10 +21,13 @@ import java.util.Map;
 @Controller
 @RequestMapping("/operator/vehicles")
 public class VehicleController {
-    @Autowired
-    private RouteService routeService;
-    @Autowired
-    private VehicleService vehicleService;
+    private final RouteService routeService;
+    private final VehicleService vehicleService;
+
+    public VehicleController(RouteService routeService, VehicleService vehicleService) {
+        this.routeService = routeService;
+        this.vehicleService = vehicleService;
+    }
 
     @GetMapping
     public String index(

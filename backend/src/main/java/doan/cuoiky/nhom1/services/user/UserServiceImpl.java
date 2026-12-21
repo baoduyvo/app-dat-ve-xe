@@ -5,6 +5,7 @@ import doan.cuoiky.nhom1.dao.entities.group1.User;
 import doan.cuoiky.nhom1.dao.entities.group1.UserRole;
 import doan.cuoiky.nhom1.dao.entities.group2.Operator;
 import doan.cuoiky.nhom1.dao.repositories.OperatorRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dao.repositories.UserRoleRepository;
 import doan.cuoiky.nhom1.dtos.mapper.user.UserMapper;
 import doan.cuoiky.nhom1.dtos.mapper.user.UserRoleMapper;
@@ -28,6 +29,8 @@ import doan.cuoiky.nhom1.validator.UserValidation;
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Objects;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -43,6 +46,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j(topic = "USER-SERVICE")
 @RequiredArgsConstructor
 public class UserServiceImpl extends BaseFacade implements UserService {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final PasswordEncoder passwordEncoder;
   private final UserRoleRepository userRoleRepository;

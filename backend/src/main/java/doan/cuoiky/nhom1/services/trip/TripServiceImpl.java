@@ -10,6 +10,7 @@ import doan.cuoiky.nhom1.dao.entities.group5.Trip;
 import doan.cuoiky.nhom1.dao.repositories.RouteRepository;
 import doan.cuoiky.nhom1.dao.repositories.SeatInstanceRepository;
 import doan.cuoiky.nhom1.dao.repositories.TripRepository;
+import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.mapper.operation.OperatorMapper;
 import doan.cuoiky.nhom1.dtos.mapper.points.PointsMapper;
 import doan.cuoiky.nhom1.dtos.mapper.seat.SeatLayoutMapper;
@@ -39,6 +40,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -54,6 +57,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j(topic = "TRIP-SERVICE")
 @RequiredArgsConstructor
 public class TripServiceImpl extends BaseFacade implements TripService {
+
+  @Getter(AccessLevel.PROTECTED)
+  private final UserRepository userRepository;
 
   private final TripRepository tripRepo;
   private final RouteRepository routeRepo;
