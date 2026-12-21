@@ -117,8 +117,8 @@ public class UserServiceImpl extends BaseFacade implements UserService {
         new PageableData(
             pageResult.getNumber(),
             pageResult.getSize(),
-            (int) pageResult.getTotalElements(),
-            pageResult.getTotalPages());
+            pageResult.getTotalPages(),
+            pageResult.getTotalElements());
 
     return BaseResponse.<PaginationResult<UserResponseDTO.UserRolesResponse>>builder()
         .status(HttpStatus.OK.value())

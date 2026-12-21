@@ -38,6 +38,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -78,16 +79,7 @@ public class TripServiceImpl extends BaseFacade implements TripService {
   public BaseResponse<TripResponseDTO> create(TripCreateRequestDTO request) {
     Operator operator = getCurrentUser().getOperator();
 
-    Vehicle vehicle =
-        vehicleValidation.validateVehicleForOperator(request.getVehicleId(), operator.getId());
-
-    Route route = routeValidation.validateRoute(request.getRouteId());
-
-    Trip trip = tripMapper.toEntity(request);
-    trip.setOperator(operator);
-    trip.setVehicle(vehicle);
-    trip.setRoute(route);
-    trip.setStatus(TripStatus.SCHEDULED);
+    Trip trip = buildTrip(request, operator);
     tripRepo.save(trip);
 
     // Tạo SeatInstances từ Vehicle.Seats
@@ -104,22 +96,16 @@ public class TripServiceImpl extends BaseFacade implements TripService {
   }
 
   @Override
+  @Transactional
   public BaseResponse<List<TripResponseDTO>> bulkCreate(TripBulkCreateRequestDTO request) {
     log.info("Bulk create trips...");
 
     Operator operator = getCurrentUser().getOperator();
 
-    List<Trip> trips =
-        request.getTrips().stream()
-            .map(
-                dto -> {
-                  Trip trip = tripMapper.toEntity(dto);
-                  trip.setOperator(operator);
-                  return trip;
-                })
-            .toList();
+    List<Trip> trips = request.getTrips().stream().map(dto -> buildTrip(dto, operator)).toList();
 
     tripRepo.saveAll(trips);
+    trips.forEach(this::createSeatInstancesForTrip);
 
     List<TripResponseDTO> responses =
         trips.stream()
@@ -266,6 +252,20 @@ public class TripServiceImpl extends BaseFacade implements TripService {
         .build();
   }
 
+  /** Dựng chuyến mới kèm xe và tuyến đã kiểm tra, dùng cho cả tạo một và tạo nhiều chuyến */
+  private Trip buildTrip(TripCreateRequestDTO request, Operator operator) {
+    Vehicle vehicle =
+        vehicleValidation.validateVehicleForOperator(request.getVehicleId(), operator.getId());
+    Route route = routeValidation.validateRoute(request.getRouteId());
+
+    Trip trip = tripMapper.toEntity(request);
+    trip.setOperator(operator);
+    trip.setVehicle(vehicle);
+    trip.setRoute(route);
+    trip.setStatus(TripStatus.SCHEDULED);
+    return trip;
+  }
+
   private void createSeatInstancesForTrip(Trip trip) {
 
     if (!trip.getSeatInstances().isEmpty()) return;
@@ -315,6 +315,7 @@ public class TripServiceImpl extends BaseFacade implements TripService {
     List<PopularTripResponseDTO> data =
         routes.stream()
             .map(route -> buildPopularTripDTO(route, since))
+            .filter(Objects::nonNull)
             .sorted(Comparator.comparing(PopularTripResponseDTO::getTotalBookings).reversed())
             .limit(limit)
             .toList();
@@ -347,7 +348,11 @@ public class TripServiceImpl extends BaseFacade implements TripService {
     List<Route> routes = routeRepo.findByIdsWithRelations(routeIds);
 
     List<PopularTripResponseDTO> data =
-        routes.stream().map(route -> buildPopularTripDTO(route, null)).limit(limit).toList();
+        routes.stream()
+            .map(route -> buildPopularTripDTO(route, null))
+            .filter(Objects::nonNull)
+            .limit(limit)
+            .toList();
 
     return BaseResponse.<List<PopularTripResponseDTO>>builder()
         .status(HttpStatus.OK.value())

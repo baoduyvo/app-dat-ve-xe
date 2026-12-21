@@ -23,6 +23,11 @@
         <hibernate-types.version>2.21.1</hibernate-types.version>
         <spring-cloud.version>2023.0.3</spring-cloud.version> <!-- Thêm phiên bản Spring Cloud tương thích với Spring Boot 3.2 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jacoco.version>0.8.12</jacoco.version>
+        <!-- Test gắn @Tag("integration") cần PostgreSQL + MinIO đang chạy nên mặc định bỏ qua.
+             Muốn chạy cả: mvn test -Dtest.excludedGroups= -->
+        <test.excludedGroups>integration</test.excludedGroups>
+        <argLine/>
     </properties>
 
     <dependencies>
@@ -295,6 +300,47 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- @{argLine} là tham số JaCoCo chèn vào để đo coverage -->
+                    <argLine>@{argLine} -XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
+                    <excludedGroups>${test.excludedGroups}</excludedGroups>
+                </configuration>
+            </plugin>
+
+            <!-- Báo cáo coverage: mvn test -> target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <excludes>
+                                <!-- Code do MapStruct sinh ra -->
+                                <exclude>**/*MapperImpl.class</exclude>
+                                <!-- Hàm main và các class chưa dùng tới -->
+                                <exclude>**/BackendApplication.class</exclude>
+                                <exclude>**/shared/temp/**</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

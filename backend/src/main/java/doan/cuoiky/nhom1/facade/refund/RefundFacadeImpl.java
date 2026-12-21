@@ -18,6 +18,7 @@ import doan.cuoiky.nhom1.services.refund.VNPayRefundService;
 import doan.cuoiky.nhom1.services.seat.SeatInstanceService;
 import doan.cuoiky.nhom1.services.system.NotificationService;
 import doan.cuoiky.nhom1.services.ticket.TicketService;
+import doan.cuoiky.nhom1.shared.enums.auth.DefaultRoleName;
 import doan.cuoiky.nhom1.shared.enums.payment.PaymentMethod;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -163,7 +164,8 @@ public class RefundFacadeImpl extends BaseFacade implements RefundFacade {
     User user = getCurrentUser();
 
     // Verify ownership or admin access
-    if (!refund.getRequestedByUser().getId().equals(user.getId())) {
+    if (!user.hasRole(DefaultRoleName.ADMIN)
+        && !refund.getRequestedByUser().getId().equals(user.getId())) {
       return BaseResponse.<RefundDetailResponseDTO>builder()
           .status(HttpStatus.FORBIDDEN.value())
           .message("Access denied")

@@ -13,6 +13,7 @@ import doan.cuoiky.nhom1.dtos.reponse.user.UserResponseDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyOTPRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.user.ProfileUpdateRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.user.UserCreateRequestDTO;
+import doan.cuoiky.nhom1.shared.util.StorageUtils;
 import java.util.List;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
@@ -20,7 +21,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Mapper(config = MapperConfig.class)
+@Mapper(config = MapperConfig.class, imports = StorageUtils.class)
 public interface UserMapper extends EntityMapper<UserResponseDTO, User> {
 
   @Override
@@ -57,8 +58,7 @@ public interface UserMapper extends EntityMapper<UserResponseDTO, User> {
   @Mapping(target = "user.isActive", source = "isActive")
   @Mapping(
       target = "user.avatarUrl",
-      expression =
-          "java(user.getAvatarUrl() == null ? null : \"http://localhost:9000/vexeviet/\" + user.getAvatarUrl())")
+      expression = "java(StorageUtils.toImageUrl(user.getAvatarUrl()))")
   @Mapping(target = "roleName", expression = "java(extractRoleName(user))")
   UserResponseDTO.UserRolesResponse toUserRolesResponse(User user);
 

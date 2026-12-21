@@ -137,22 +137,25 @@ public class OperatorBookingFacadeImpl extends BaseFacade implements OperatorBoo
   }
 
   private OperatorBookingStatisticsDTO parseStatistics(Object[] stats) {
-    if (stats == null || stats.length == 0) {
-      return OperatorBookingStatisticsDTO.builder()
-          .totalBookings(0L)
-          .confirmedBookings(0L)
-          .pendingBookings(0L)
-          .cancelledBookings(0L)
-          .totalRevenue(BigDecimal.ZERO)
-          .build();
+    // Spring Data trả về mảng chứa một dòng kết quả: [[total, confirmed, ...]]
+    Object[] row =
+        stats != null && stats.length == 1 && stats[0] instanceof Object[] nested ? nested : stats;
+
+    if (row == null || row.length == 0) {
+      row = new Object[5];
     }
 
     return OperatorBookingStatisticsDTO.builder()
-        .totalBookings((Long) stats[0])
-        .confirmedBookings((Long) stats[1])
-        .pendingBookings((Long) stats[2])
-        .cancelledBookings((Long) stats[3])
-        .totalRevenue((BigDecimal) stats[4])
+        .totalBookings(toLong(row[0]))
+        .confirmedBookings(toLong(row[1]))
+        .pendingBookings(toLong(row[2]))
+        .cancelledBookings(toLong(row[3]))
+        .totalRevenue(row[4] == null ? BigDecimal.ZERO : new BigDecimal(row[4].toString()))
         .build();
+  }
+
+  /** SUM() trả về null khi không có dữ liệu */
+  private static long toLong(Object value) {
+    return value == null ? 0L : ((Number) value).longValue();
   }
 }

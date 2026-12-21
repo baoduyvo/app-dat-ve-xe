@@ -7,6 +7,8 @@ import doan.cuoiky.nhom1.dtos.reponse.operator_booking.PaymentInfoDTO;
 import doan.cuoiky.nhom1.dtos.reponse.operator_booking.RefundInfoDTO;
 import java.util.stream.Collectors;
 import org.mapstruct.AfterMapping;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -47,6 +49,8 @@ public interface OperatorBookingMapper {
       expression =
           "java(booking.getConfirmedAt() != null ? booking.getConfirmedAt().toString() : null)")
   @Mapping(target = "seatNumbers", ignore = true)
+  // Tắt builder để MapStruct gọi được @AfterMapping
+  @BeanMapping(builder = @Builder(disableBuilder = true))
   OperatorBookingListResponseDTO toListResponseDTO(Booking booking);
 
   @AfterMapping
@@ -125,6 +129,8 @@ public interface OperatorBookingMapper {
           "java(booking.getExpiresAt() != null ? booking.getExpiresAt().toString() : null)")
   @Mapping(target = "payments", ignore = true)
   @Mapping(target = "refund", ignore = true)
+  // Tắt builder để MapStruct gọi được @AfterMapping
+  @BeanMapping(builder = @Builder(disableBuilder = true))
   OperatorBookingDetailResponseDTO toDetailResponseDTO(Booking booking);
 
   @AfterMapping

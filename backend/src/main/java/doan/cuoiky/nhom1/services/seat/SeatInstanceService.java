@@ -56,13 +56,16 @@ public class SeatInstanceService {
       throw new BusinessException(SeatErrorCode.SEAT_NOT_HELD.get());
     }
 
-    // Validate tất cả ghế đang AVAILABLE
+    // Ghế phải còn trống, hoặc đang do chính user này giữ, hoặc đã hết hạn giữ
     for (SeatInstance seat : seats) {
-      if (seat.getStatus() != SeatInstancesStatus.AVAILABLE
-          && seat.getStatus() != SeatInstancesStatus.HELD) {
+      if (!canBeHeldBy(seat, user)) {
         throw new BusinessException(SeatErrorCode.SEAT_NOT_AVAILABLE.get());
       }
     }
+
+    // Ghế đang HELD đã được trừ khỏi available_seats từ lần giữ trước
+    int newlyHeld =
+        (int) seats.stream().filter(s -> s.getStatus() == SeatInstancesStatus.AVAILABLE).count();
 
     // 3. Hold ghế (15 phút)
     int holdMinutes = 15;
@@ -70,6 +73,10 @@ public class SeatInstanceService {
     Instant holdUntil = Instant.now().plusMillis(holdMillis);
 
     for (SeatInstance seat : seats) {
+      if (!user.equals(seat.getUser())) {
+        // Bỏ liên kết với booking cũ đã hết hạn, tránh việc hủy booking đó làm mất ghế vừa giữ
+        seat.setBooking(null);
+      }
       seat.setStatus(SeatInstancesStatus.HELD);
       seat.setHeldUntil(holdUntil);
       seat.setUser(user);
@@ -79,7 +86,7 @@ public class SeatInstanceService {
 
     // Update available_seats của trip
     Trip trip = tripRepo.findById(tripId).orElseThrow();
-    trip.setAvailableSeats(trip.getAvailableSeats() - seats.size());
+    trip.setAvailableSeats(trip.getAvailableSeats() - newlyHeld);
     tripRepo.save(trip);
 
     // Broadcast real-time update cho tất cả users
@@ -90,6 +97,17 @@ public class SeatInstanceService {
         .expiresInSeconds(15 * 60)
         .seats(seatNumbers)
         .build();
+  }
+
+  private boolean canBeHeldBy(SeatInstance seat, User user) {
+    if (seat.getStatus() == SeatInstancesStatus.AVAILABLE) {
+      return true;
+    }
+    if (seat.getStatus() != SeatInstancesStatus.HELD) {
+      return false;
+    }
+    boolean expired = seat.getHeldUntil() != null && seat.getHeldUntil().isBefore(Instant.now());
+    return expired || user.equals(seat.getUser());
   }
 
   /** Release seats held by specific user */
@@ -172,6 +190,10 @@ public class SeatInstanceService {
   public void bookSeats(Booking booking) {
     List<SeatInstance> seats = seatInstanceRepo.findByBookingIdForUpdate(booking.getId());
 
+    if (seats.isEmpty()) {
+      throw new IllegalStateException("Booking has no held seats");
+    }
+
     for (SeatInstance seat : seats) {
       if (seat.getStatus() != SeatInstancesStatus.HELD) {
         throw new IllegalStateException("Seat not held");
@@ -188,6 +210,11 @@ public class SeatInstanceService {
     List<SeatInstance> seats = seatInstanceRepo.findByBookingIdForUpdate(booking.getId());
 
     for (SeatInstance seat : seats) {
+      // Ghế đã được scheduler trả lại (AVAILABLE) thì không cộng thêm lần nữa
+      if (seat.getStatus() != SeatInstancesStatus.AVAILABLE) {
+        Trip trip = seat.getTrip();
+        trip.setAvailableSeats(trip.getAvailableSeats() + 1);
+      }
       seat.setStatus(SeatInstancesStatus.AVAILABLE);
       seat.setBooking(null);
       seat.setUser(null);

@@ -8,10 +8,11 @@ import doan.cuoiky.nhom1.dtos.reponse.operator.OperatorResponseDTO;
 import doan.cuoiky.nhom1.dtos.reponse.operator.OperatorRevenueProjection;
 import doan.cuoiky.nhom1.dtos.request.operator.OperatorCreateRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.operator.OperatorUpdateRequestDTO;
+import doan.cuoiky.nhom1.shared.util.StorageUtils;
 import java.util.List;
 import org.mapstruct.*;
 
-@Mapper(config = MapperConfig.class)
+@Mapper(config = MapperConfig.class, imports = StorageUtils.class)
 public interface OperatorMapper extends EntityMapper<OperatorResponseDTO, Operator> {
 
   @Mapping(target = "operator.address", source = "address.address")
@@ -35,10 +36,7 @@ public interface OperatorMapper extends EntityMapper<OperatorResponseDTO, Operat
   @Mapping(target = "state", source = "address.state")
   @Mapping(target = "country", source = "address.country")
   @Mapping(target = "postalCode", source = "address.postalCode")
-  @Mapping(
-      target = "logoUrl",
-      expression =
-          "java(entity.getLogoUrl() == null ? null : \"http://localhost:9000/vexeviet/\" + entity.getLogoUrl())")
+  @Mapping(target = "logoUrl", expression = "java(StorageUtils.toImageUrl(entity.getLogoUrl()))")
   OperatorResponseDTO.OperatorResponse toOperatorResponse(Operator entity);
 
   @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -105,9 +103,6 @@ public interface OperatorMapper extends EntityMapper<OperatorResponseDTO, Operat
 
   @AfterMapping
   default void afterMapping(@MappingTarget OperatorResponseDTO dto) {
-    if (dto.getOperator().getLogoUrl() != null) {
-      dto.getOperator()
-          .setLogoUrl("http://localhost:9000/vexeviet/" + dto.getOperator().getLogoUrl());
-    }
+    dto.getOperator().setLogoUrl(StorageUtils.toImageUrl(dto.getOperator().getLogoUrl()));
   }
 }

@@ -115,8 +115,8 @@ public class PickupPointServiceImpl implements PickupPointService {
         new PageableData(
             pageResult.getNumber(),
             pageResult.getSize(),
-            (int) pageResult.getTotalElements(),
-            pageResult.getTotalPages());
+            pageResult.getTotalPages(),
+            pageResult.getTotalElements());
     return BaseResponse.<HeaderPaginationResult<RouteReponseDTO, PickupPointReponseDTO>>builder()
         .status(HttpStatus.OK.value())
         .message(MessageConst.GET_SUCCESS)

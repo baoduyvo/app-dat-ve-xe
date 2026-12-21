@@ -93,6 +93,7 @@ public class OperatorServiceImpl extends BaseFacade implements OperatorService {
     log.info("[{}] | {} | id: {}", LogConst.UPDATE, MessageConst.UPDATE_SUCCESS, id);
     Operator operator = operationValidation.validateAndGet(id);
     operator.setIsActive(true);
+    operator.setVerificationStatus(OperatorStatus.APPROVED.name());
     operatorRepository.save(operator);
     return BaseResponse.<OperatorResponseDTO>builder()
         .status(HttpStatus.OK.value())
@@ -144,8 +145,8 @@ public class OperatorServiceImpl extends BaseFacade implements OperatorService {
         new PageableData(
             pageResult.getNumber(),
             pageResult.getSize(),
-            (int) pageResult.getTotalElements(),
-            pageResult.getTotalPages());
+            pageResult.getTotalPages(),
+            pageResult.getTotalElements());
 
     return BaseResponse.<PaginationResult<OperatorResponseDTO>>builder()
         .status(HttpStatus.OK.value())
@@ -220,7 +221,7 @@ public class OperatorServiceImpl extends BaseFacade implements OperatorService {
       return BaseResponse.<OperatorResponseDTO.OperatorRevenueResponseDTO>builder()
           .status(HttpStatus.OK.value())
           .message(MessageConst.GET_SUCCESS)
-          .data(null)
+          .data(empty)
           .build();
     }
     return BaseResponse.<OperatorResponseDTO.OperatorRevenueResponseDTO>builder()

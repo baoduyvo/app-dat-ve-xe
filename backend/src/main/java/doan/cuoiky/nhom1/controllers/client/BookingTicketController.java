@@ -125,7 +125,7 @@ public class BookingTicketController {
   @ApiOrder(value = 8)
   @PostMapping("/create")
   public ResponseEntity<BaseResponse<BookingResponseDTO>> createBooking(
-      @RequestBody CreateBookingRequestDTO request) {
+      @Valid @RequestBody CreateBookingRequestDTO request) {
 
     BaseResponse<BookingResponseDTO> response = bookingTicketFacade.createBooking(request);
     return ResponseEntity.ok(response);

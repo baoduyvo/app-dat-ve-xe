@@ -79,13 +79,17 @@ public class OTPServiceImpl implements OTPService {
       return false;
     }
 
+    if (attempts.count < otpProperties.getMaxAttempts()) {
+      return false;
+    }
+
     // Check if block expired (1 hour)
     if (Instant.now().toEpochMilli() > attempts.blockUntil) {
       failedAttemptsStore.remove(phoneNumber);
       return false;
     }
 
-    return attempts.count >= otpProperties.getMaxAttempts();
+    return true;
   }
 
   @Override

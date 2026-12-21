@@ -114,8 +114,8 @@ public class DropoffPointServiceImpl implements DropoffPointService {
         new PageableData(
             pageResult.getNumber(),
             pageResult.getSize(),
-            (int) pageResult.getTotalElements(),
-            pageResult.getTotalPages());
+            pageResult.getTotalPages(),
+            pageResult.getTotalElements());
 
     return BaseResponse.<HeaderPaginationResult<RouteReponseDTO, DropoffPointReponseDTO>>builder()
         .status(HttpStatus.OK.value())

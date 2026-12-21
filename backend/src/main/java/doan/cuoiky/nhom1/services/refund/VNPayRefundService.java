@@ -50,11 +50,6 @@ public class VNPayRefundService {
       if ("00".equals(responseCode)) {
         log.info("VNPay refund successful for refund ID: {}", refund.getId());
         return true;
-      } else if ("99".equals(responseCode)) {
-        log.warn(
-            "VNPay refund returned code 99 (system error). Treat as pending for refund ID: {}",
-            refund.getId());
-        return true; // <<< CHO QUA
       } else {
         log.error(
             "VNPay refund failed with code: {} for refund ID: {}", responseCode, refund.getId());

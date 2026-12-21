@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -55,6 +56,13 @@ public class GlobalExceptionHandling {
   public ResponseEntity<BaseResponse<Void>> handleForbiddenException(ForbiddenException ex) {
 
     return buildErrorResponse(ex.getStatus(), ex.getErrorCode(), ex.getMessage());
+  }
+
+  /** Không đủ quyền (@PreAuthorize) */
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity<BaseResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+
+    return buildErrorResponse(CommonErrorCode.FORBIDDEN_ERROR.get());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

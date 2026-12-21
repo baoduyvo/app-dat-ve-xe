@@ -8,6 +8,7 @@ import com.paypal.base.rest.PayPalRESTException;
 import doan.cuoiky.nhom1.dao.entities.group6.Refund;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ public class PayPalRefundService {
       RefundRequest refundRequest = new RefundRequest();
       Amount amount = new Amount();
       amount.setCurrency("USD");
-      amount.setTotal(String.format("%.2f", refundAmountUSD));
+      amount.setTotal(String.format(Locale.US, "%.2f", refundAmountUSD));
       refundRequest.setAmount(amount);
 
       // Get the sale and execute refund

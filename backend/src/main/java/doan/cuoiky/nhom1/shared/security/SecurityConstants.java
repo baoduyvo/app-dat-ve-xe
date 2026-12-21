@@ -20,7 +20,7 @@ public class SecurityConstants {
               "/v3/api-docs/**",
               "/api-docs/**",
               "/api/v1/auth/verify-email-page",
-              "/api/v1/auth/google/redirect",
+              "/api/v1/auth/google/*/redirect",
               "/api/v1/auth/callback/google",
               "/api/v1/payment/vn-pay/callback",
               "/api/v1/payment/paypal/callback"),

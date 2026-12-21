@@ -5,6 +5,8 @@ import doan.cuoiky.nhom1.dtos.reponse.refund.RefundDetailResponseDTO;
 import java.time.Duration;
 import java.time.Instant;
 import org.mapstruct.AfterMapping;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -47,6 +49,8 @@ public interface RefundMapper {
           "java(refund.getBooking().getTrip().getDepartureTime() != null ? refund.getBooking().getTrip().getDepartureTime() : null)")
   @Mapping(target = "hoursUntilDeparture", ignore = true)
   @Mapping(target = "feePolicy", ignore = true)
+  // Tắt builder để MapStruct gọi được @AfterMapping
+  @BeanMapping(builder = @Builder(disableBuilder = true))
   RefundDetailResponseDTO toRefundDetailResponseDTO(Refund refund);
 
   @AfterMapping

@@ -30,6 +30,7 @@ import doan.cuoiky.nhom1.services.trip.TripService;
 import doan.cuoiky.nhom1.services.websocket.WebSocketService;
 import doan.cuoiky.nhom1.shared.enums.booking.BookingStatus;
 import doan.cuoiky.nhom1.shared.enums.payment.TransactionStatus;
+import doan.cuoiky.nhom1.shared.error.booking.BookingErrorCode;
 import doan.cuoiky.nhom1.shared.error.trip.DropoffPointErrorCode;
 import doan.cuoiky.nhom1.shared.error.trip.PickupPointErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
@@ -230,7 +231,7 @@ public class BookingTicketFacadeImpl extends BaseFacade implements BookingTicket
     seatInstanceService.assignSeatsToBooking(seats, booking);
 
     // Insert booking_promotions
-    if (request.getPromotionCode() != null) {
+    if (request.getPromotionCode() != null && !request.getPromotionCode().isBlank()) {
       promotionService.applyPromotionToBooking(booking, request.getPromotionCode());
     }
 
@@ -275,6 +276,11 @@ public class BookingTicketFacadeImpl extends BaseFacade implements BookingTicket
   public BaseResponse<String> cancelBooking(Long bookingId) {
 
     Booking booking = bookingService.getBookingOrThrow(bookingId);
+
+    // Chỉ chủ vé mới được hủy
+    if (!booking.getUser().getId().equals(getCurrentUser().getId())) {
+      throw new BusinessException(BookingErrorCode.BOOKING_ACCESS_DENIED.get());
+    }
 
     seatInstanceService.releaseSeats(booking);
     bookingService.cancel(booking);
