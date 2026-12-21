@@ -89,12 +89,12 @@ class AuthControllerTest extends ControllerTestBase {
       value = {
         "login|{\"email\":\"a@test.vn\",\"password\":\"matkhau123\"}",
         "social/login|{\"token\":\"t\",\"provider\":\"GOOGLE\"}",
-        "verify-email|{\"otp\":\"123456\"}",
+        "verify-email|{\"email\":\"a@test.vn\",\"otp\":\"123456\"}",
         "resend-email-verification|{\"email\":\"a@test.vn\"}",
         "send-otp|{\"phoneNumber\":\"0900000001\"}",
         "verify-otp|{\"phoneNumber\":\"0900000001\",\"otp\":\"123456\"}",
         "forgot-password|{\"email\":\"a@test.vn\"}",
-        "reset-password/verify|{\"code\":\"123456\"}"
+        "reset-password/verify|{\"email\":\"a@test.vn\",\"code\":\"123456\"}"
       })
   void validRequestsReachTheFacade(String path, String body) throws Exception {
     mvc.perform(json(post("/api/v1/auth/" + path), body)).andExpect(status().isOk());
@@ -113,6 +113,17 @@ class AuthControllerTest extends ControllerTestBase {
     var request = new RefreshTokenRequestDTO("r");
     ((AuthController) controller()).refreshToken(request);
     verify(authFacade).refreshToken(request);
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {"verify-email|{\"otp\":\"123456\"}", "reset-password/verify|{\"code\":\"123456\"}"})
+  void codeWithoutEmailIsRejected(String path, String body) throws Exception {
+    mvc.perform(json(post("/api/v1/auth/" + path), body))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("email"));
+    verifyNoInteractions(authFacade);
   }
 
   @Test
@@ -143,10 +154,13 @@ class AuthControllerTest extends ControllerTestBase {
 
   @Test
   void verifyEmailPage() throws Exception {
-    mvc.perform(get("/api/v1/auth/verify-email-page").param("token", "123456"))
+    mvc.perform(
+            get("/api/v1/auth/verify-email-page")
+                .param("email", " A@test.vn")
+                .param("token", "123456"))
         .andExpect(view().name("email/register-email-verify"))
         .andExpect(model().attribute("redirectUrl", "http://front.test"));
-    verify(authFacade).verifyEmail(new VerifyEmailRequestDTO("123456"));
+    verify(authFacade).verifyEmail(new VerifyEmailRequestDTO("a@test.vn", "123456"));
   }
 
   @Test

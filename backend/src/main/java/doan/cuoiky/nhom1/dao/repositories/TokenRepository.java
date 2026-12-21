@@ -14,11 +14,21 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface TokenRepository extends JpaRepository<Token, Long> {
-  Optional<Token> findByTokenValue(String token);
-
   Optional<Token> findByTokenValueAndType(String tokenValue, TokenType type);
 
   Optional<Token> findByUserUuidAndType(UUID uuid, TokenType type);
+
+  @Query(
+      "SELECT t FROM Token t WHERE t.user.id = :userId AND t.type = :type "
+          + "AND t.isRevoked = false ORDER BY t.id DESC")
+  List<Token> findActiveByUserAndType(@Param("userId") Long userId, @Param("type") TokenType type);
+
+  /** Trả về 0 nếu mã đã hết lượt nhập hoặc đã bị hủy. */
+  @Modifying
+  @Query(
+      "UPDATE Token t SET t.attempts = t.attempts + 1 "
+          + "WHERE t.id = :id AND t.attempts < :maxAttempts AND t.isRevoked = false")
+  int useAttempt(@Param("id") Long id, @Param("maxAttempts") int maxAttempts);
 
   @Modifying
   @Transactional

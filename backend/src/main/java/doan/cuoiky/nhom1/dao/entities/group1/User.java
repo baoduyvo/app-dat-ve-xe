@@ -149,6 +149,11 @@ public class User extends BaseEntity<Long> {
     email = EmailUtils.normalize(email);
   }
 
+  /** Tài khoản đã xóa hoặc đang bị khóa thì không được đăng nhập và gọi API. */
+  public boolean hasAccess() {
+    return !isDeleted() && !Boolean.FALSE.equals(isActive);
+  }
+
   public boolean hasRole(DefaultRoleName roleName) {
     return roles.stream()
         .map(Role::getRoleName)

@@ -14,6 +14,7 @@ import doan.cuoiky.nhom1.dtos.reponse.user.UserLoginResponseDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.*;
 import doan.cuoiky.nhom1.facade.BaseFacade;
 import doan.cuoiky.nhom1.services.auth.AppleAuthService;
+import doan.cuoiky.nhom1.services.auth.EmailCodeService;
 import doan.cuoiky.nhom1.services.auth.ForgotPasswordService;
 import doan.cuoiky.nhom1.services.auth.GoogleAuthService;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
@@ -29,11 +30,11 @@ import doan.cuoiky.nhom1.shared.error.auth.AuthErrorCode;
 import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import jakarta.persistence.EntityManager;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -62,6 +63,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
   private final UserRepository userRepository;
 
   private static final String DEFAULT_FULL_NAME = "Khách hàng";
+  private static final Duration EMAIL_VERIFICATION_VALIDITY = Duration.ofHours(24);
 
   private final RoleRepository roleRepository;
   private final TokenRepository tokenRepository;
@@ -73,6 +75,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
   private final AuthenticationManager authenticationManager;
   private final MessageSource messageSource;
   private final ForgotPasswordService forgotPasswordService;
+  private final EmailCodeService emailCodeService;
 
   private final SocialAccountRepository socialAccountRepository;
   private final GoogleAuthService googleAuthService;
@@ -119,17 +122,8 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
     userRepository.save(user);
 
-    String otp = otpService.generateOTP();
-    Token emailVerificationToken =
-        Token.builder()
-            .tokenValue(otp)
-            .type(TokenType.EMAIL_VERIFICATION)
-            .expiresAt(Instant.now().plusMillis(TimeUnit.HOURS.toMillis(24)))
-            .isRevoked(false)
-            .user(user)
-            .build();
-
-    tokenRepository.save(emailVerificationToken);
+    String otp =
+        emailCodeService.issue(user, TokenType.EMAIL_VERIFICATION, EMAIL_VERIFICATION_VALIDITY);
 
     eventPublisher.publishEvent(
         new VerificationEmailEvent(user.getEmail(), user.getFullName(), otp));
@@ -145,33 +139,15 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
   /** Verify email address */
   @Override
-  @Transactional
+  @Transactional(noRollbackFor = BusinessException.class)
   public BaseResponse<VerifyEmailResponseDTO> verifyEmail(VerifyEmailRequestDTO request) {
-    Token token =
-        tokenRepository
-            .findByTokenValueAndType(request.getOtp(), TokenType.EMAIL_VERIFICATION)
-            .orElseThrow(() -> new BusinessException(AuthErrorCode.AUTH_INVALID_TOKEN.get()));
-
-    if (token.isRevoked()) {
-      throw new BusinessException(AuthErrorCode.AUTH_EXPIRED_REVOKED_TOKEN.get());
-    }
-
-    if (token.getExpiresAt().isBefore(Instant.now())) {
-      throw new BusinessException(AuthErrorCode.AUTH_EXPIRED_TOKEN.get());
-    }
-
-    User user = token.getUser();
-
-    if (user.isDeleted()) {
-      throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
-    }
+    User user =
+        emailCodeService.verify(request.getEmail(), request.getOtp(), TokenType.EMAIL_VERIFICATION);
 
     if (!user.isEmailVerified()) {
       user.setEmailVerified(true);
       userRepository.save(user);
     }
-
-    tokenRepository.revokeByTokenValue(token.getTokenValue());
 
     BaseResponse<LoginResponseDTO> loginResponse = generateAuthResponse(user);
     String accessToken = loginResponse.getData().getToken().getAccessToken();
@@ -201,18 +177,8 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
       throw new BusinessException(UserErrorCode.USER_EMAIL_ALREADY_VERIFIED.get());
     }
 
-    tokenRepository.revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
-
-    String otp = otpService.generateOTP();
-    Token token =
-        Token.builder()
-            .tokenValue(otp)
-            .type(TokenType.EMAIL_VERIFICATION)
-            .expiresAt(Instant.now().plusMillis(TimeUnit.HOURS.toMillis(24)))
-            .isRevoked(false)
-            .user(user)
-            .build();
-    tokenRepository.save(token);
+    String otp =
+        emailCodeService.issue(user, TokenType.EMAIL_VERIFICATION, EMAIL_VERIFICATION_VALIDITY);
 
     // Khách đang chờ mã nên gửi trực tiếp: gửi lỗi thì báo ngay và mã cũ vẫn còn dùng được
     emailService.sendVerificationEmail(user.getEmail(), user.getFullName(), otp);
@@ -232,7 +198,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
             .findByEmail(request.getEmail())
             .orElseThrow(() -> new BusinessException(AuthErrorCode.AUTH_INVALID_INFO.get()));
 
-    if (user.isDeleted()) {
+    if (!user.hasAccess()) {
       throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
     }
 
@@ -304,7 +270,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
           user.setFullName(socialInfo.getName());
         }
 
-        if (user.isDeleted()) {
+        if (!user.hasAccess()) {
           throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
         }
 
@@ -383,7 +349,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
    * ký trước bằng email này, nên phải bỏ mật khẩu và số điện thoại cũ để họ không vào được nữa.
    */
   private User claimUnverifiedUser(User user) {
-    if (user.isEmailVerified() || user.isDeleted()) {
+    if (user.isEmailVerified() || !user.hasAccess()) {
       return user;
     }
     tokenRepository.revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
@@ -440,7 +406,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
     Collection<? extends GrantedAuthority> authorities =
         roleNames.stream().map(SimpleGrantedAuthority::new).toList();
 
-    if (user.isDeleted()) {
+    if (!user.hasAccess()) {
       throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
     }
 
@@ -515,7 +481,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
         user.setAvatarUrl(socialInfo.getAvatarUrl());
         user.setFullName(socialInfo.getName());
 
-        if (user.isDeleted()) {
+        if (!user.hasAccess()) {
           throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
         }
 
@@ -589,7 +555,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
     User user =
         userRepository.findByPhoneNumber(phoneNumber).orElseGet(() -> createUserWithPhone(request));
 
-    if (user.isDeleted()) {
+    if (!user.hasAccess()) {
       throw new BusinessException(AuthErrorCode.AUTH_INACTIVE_USER.get());
     }
 
@@ -626,7 +592,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
     Token token =
         tokenRepository
-            .findByTokenValue(refreshToken)
+            .findByTokenValueAndType(refreshToken, TokenType.REFRESH_TOKEN)
             .orElseThrow(() -> new BusinessException(AuthErrorCode.AUTH_INVALID_TOKEN.get()));
 
     var isInvalidToken = token.getExpiresAt().isBefore(Instant.now()) || token.isRevoked();
@@ -636,7 +602,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
     User user = token.getUser();
 
-    if (user.isDeleted()) {
+    if (!user.hasAccess()) {
 
       // revoke token
       tokenRepository.revokeByTokenValue(token.getTokenValue());
@@ -700,11 +666,12 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
   }
 
   @Override
-  @Transactional
+  @Transactional(noRollbackFor = BusinessException.class)
   public BaseResponse<VerifyCodeResetPasswordResponseDTO> verifyResetCode(
       VerifyResetCodeRequestDTO request) {
 
-    String resetToken = forgotPasswordService.verifyResetCode(request.getCode());
+    String resetToken =
+        forgotPasswordService.verifyResetCode(request.getEmail(), request.getCode());
 
     VerifyCodeResetPasswordResponseDTO data =
         VerifyCodeResetPasswordResponseDTO.builder()

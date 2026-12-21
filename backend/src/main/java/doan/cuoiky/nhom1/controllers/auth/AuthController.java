@@ -13,6 +13,7 @@ import doan.cuoiky.nhom1.shared.annotation.ApiOrder;
 import doan.cuoiky.nhom1.shared.annotation.RateLimit;
 import doan.cuoiky.nhom1.shared.enums.auth.SocialProvider;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
+import doan.cuoiky.nhom1.shared.util.EmailUtils;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -107,6 +108,7 @@ public class AuthController {
       value = {
         @ApiResponse(responseCode = "200", description = "Email verified successfully"),
       })
+  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 30, windowSeconds = 900)
   @PostMapping("/verify-email")
   @ApiOrder(value = 4)
   public ResponseEntity<BaseResponse<VerifyEmailResponseDTO>> verifyEmail(
@@ -117,11 +119,14 @@ public class AuthController {
   }
 
   /** Verify email page */
+  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 30, windowSeconds = 900)
   @GetMapping("/verify-email-page")
   @Hidden
-  public ModelAndView verifyEmailPage(@RequestParam("token") String token) {
+  public ModelAndView verifyEmailPage(
+      @RequestParam("email") String email, @RequestParam("token") String token) {
 
     VerifyEmailRequestDTO request = new VerifyEmailRequestDTO();
+    request.setEmail(EmailUtils.normalize(email));
     request.setOtp(token);
 
     authFacade.verifyEmail(request);
@@ -134,7 +139,7 @@ public class AuthController {
   }
 
   /// Resend email verification
-  @RateLimit(RateLimit.Type.API)
+  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 20, windowSeconds = 3600)
   @Operation(
       summary = "[GUEST] Resend Email Verification",
       description = "Resend email verification link")
@@ -280,6 +285,7 @@ public class AuthController {
     return ResponseEntity.ok(authFacade.refreshToken(request));
   }
 
+  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 20, windowSeconds = 3600)
   @PostMapping("/forgot-password")
   @Operation(summary = "Forgot password", description = "Send password reset code to email address")
   @ApiOrder(value = 9)
@@ -291,6 +297,7 @@ public class AuthController {
     return ResponseEntity.ok(response);
   }
 
+  @RateLimit(value = RateLimit.Type.CUSTOM, capacity = 30, windowSeconds = 900)
   @PostMapping("/reset-password/verify")
   @Operation(
       summary = "Verify reset code",

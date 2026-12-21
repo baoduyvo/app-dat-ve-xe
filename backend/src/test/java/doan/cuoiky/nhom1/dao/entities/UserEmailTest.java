@@ -18,6 +18,19 @@ class UserEmailTest {
   }
 
   @Test
+  void onlyActiveUsersHaveAccess() {
+    User user = User.builder().build();
+    assertThat(user.hasAccess()).isTrue();
+    user.setIsActive(null);
+    assertThat(user.hasAccess()).isTrue();
+    user.setIsActive(false);
+    assertThat(user.hasAccess()).isFalse();
+    user.setIsActive(true);
+    user.markDeleted();
+    assertThat(user.hasAccess()).isFalse();
+  }
+
+  @Test
   void normalizesBothNewAndUpdatedUsers() throws Exception {
     var method = User.class.getDeclaredMethod("normalizeEmail");
     assertThat(method.isAnnotationPresent(PrePersist.class)).isTrue();

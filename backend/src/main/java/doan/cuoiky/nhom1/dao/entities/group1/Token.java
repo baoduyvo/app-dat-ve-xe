@@ -40,6 +40,11 @@ public class Token extends BaseEntity<Long> {
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
 
+  /** Số lần đã nhập mã, chỉ dùng cho mã 6 số gửi qua email. */
+  @Builder.Default
+  @Column(name = "attempts", nullable = false)
+  private int attempts = 0;
+
   @Column(name = "metadata")
   private String metadata;
 }

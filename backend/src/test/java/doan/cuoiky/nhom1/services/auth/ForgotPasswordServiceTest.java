@@ -16,12 +16,13 @@ import doan.cuoiky.nhom1.dao.repositories.TokenRepository;
 import doan.cuoiky.nhom1.dao.repositories.UserRepository;
 import doan.cuoiky.nhom1.dtos.request.auth.ResetPasswordRequestDTO;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
-import doan.cuoiky.nhom1.services.common.otp.OTPService;
 import doan.cuoiky.nhom1.shared.enums.auth.TokenMetadata;
 import doan.cuoiky.nhom1.shared.enums.auth.TokenType;
 import doan.cuoiky.nhom1.shared.error.auth.AuthErrorCode;
 import doan.cuoiky.nhom1.shared.error.auth.UserErrorCode;
+import doan.cuoiky.nhom1.shared.exception.BusinessException;
 import doan.cuoiky.nhom1.support.MockitoTestBase;
+import java.time.Duration;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -34,7 +35,7 @@ class ForgotPasswordServiceTest extends MockitoTestBase {
   @Mock TokenRepository tokenRepository;
   @Mock PasswordEncoder passwordEncoder;
   @Mock EmailService emailService;
-  @Mock OTPService otpService;
+  @Mock EmailCodeService emailCodeService;
   @InjectMocks ForgotPasswordService service;
 
   private final User user = user(1, "a@test.vn");
@@ -48,19 +49,17 @@ class ForgotPasswordServiceTest extends MockitoTestBase {
   @Test
   void sendsOtpByEmail() {
     when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
-    when(otpService.generateOTP()).thenReturn("123456");
+    when(emailCodeService.issue(user, TokenType.PASSWORD_RESET_OTP, Duration.ofMinutes(15)))
+        .thenReturn("123456");
     service.sendResetCodeToEmail("a@test.vn");
-    verify(tokenRepository)
-        .revokeAllByUserUuidAndType(user.getUuid(), TokenType.PASSWORD_RESET_OTP);
-    assertThat(savedToken().getTokenValue()).isEqualTo("123456");
     verify(emailService).sendPasswordResetEmail("a@test.vn", "User 1", "123456");
   }
 
   @Test
-  void sendRejectsUnknownOrDeletedUser() {
+  void sendRejectsUnknownOrLockedUser() {
     assertBusinessError(
         UserErrorCode.USER_NOT_FOUND.get(), () -> service.sendResetCodeToEmail("a@test.vn"));
-    user.markDeleted();
+    user.setIsActive(false);
     when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
     assertBusinessError(
         AuthErrorCode.AUTH_INACTIVE_USER.get(), () -> service.sendResetCodeToEmail("a@test.vn"));
@@ -69,26 +68,23 @@ class ForgotPasswordServiceTest extends MockitoTestBase {
 
   @Test
   void verifyCodeGivesResetToken() {
-    tokenIs("123456", TokenType.PASSWORD_RESET_OTP);
-    String resetToken = service.verifyResetCode("123456");
+    when(emailCodeService.verify("a@test.vn", "123456", TokenType.PASSWORD_RESET_OTP))
+        .thenReturn(user);
+    String resetToken = service.verifyResetCode("a@test.vn", "123456");
     Token saved = savedToken();
     assertThat(saved.getTokenValue()).isEqualTo(resetToken);
     assertThat(saved.getType()).isEqualTo(TokenType.PASSWORD_RESET_TOKEN);
     assertThat(saved.getMetadata()).isEqualTo("VERIFIED");
-    verify(tokenRepository).revokeByTokenValue("123456");
   }
 
   @Test
-  void verifyRejectsBadCode() {
+  void wrongCodeGivesNoResetToken() {
+    when(emailCodeService.verify("a@test.vn", "123456", TokenType.PASSWORD_RESET_OTP))
+        .thenThrow(new BusinessException(AuthErrorCode.AUTH_INVALID_TOKEN.get()));
     assertBusinessError(
-        AuthErrorCode.AUTH_INVALID_TOKEN.get(), () -> service.verifyResetCode("123456"));
-    tokenIs("123456", TokenType.PASSWORD_RESET_OTP);
-    token.setExpiresAt(inHours(-1));
-    assertBusinessError(
-        AuthErrorCode.AUTH_EXPIRED_TOKEN.get(), () -> service.verifyResetCode("123456"));
-    token.setRevoked(true);
-    assertBusinessError(
-        AuthErrorCode.AUTH_EXPIRED_REVOKED_TOKEN.get(), () -> service.verifyResetCode("123456"));
+        AuthErrorCode.AUTH_INVALID_TOKEN.get(),
+        () -> service.verifyResetCode("a@test.vn", "123456"));
+    verify(tokenRepository, never()).save(any());
   }
 
   @Test
@@ -108,6 +104,8 @@ class ForgotPasswordServiceTest extends MockitoTestBase {
     tokenIs("reset", TokenType.PASSWORD_RESET_TOKEN);
     when(passwordEncoder.matches("matkhaumoi", "hash-1")).thenReturn(true);
     assertResetRejected(AuthErrorCode.AUTH_INVALID_PASSWORD_SAME, request);
+    user.setIsActive(false);
+    assertResetRejected(AuthErrorCode.AUTH_INACTIVE_USER, request);
     token.setMetadata(null);
     assertResetRejected(AuthErrorCode.AUTH_INVALID_RESET_TOKEN, request);
     token.setExpiresAt(inHours(-1));
