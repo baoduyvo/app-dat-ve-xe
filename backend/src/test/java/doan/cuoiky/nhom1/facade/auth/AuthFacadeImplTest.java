@@ -40,6 +40,8 @@ import doan.cuoiky.nhom1.dtos.request.auth.VerifyResetCodeRequestDTO;
 import doan.cuoiky.nhom1.services.auth.ForgotPasswordService;
 import doan.cuoiky.nhom1.services.auth.GoogleAuthService;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
+import doan.cuoiky.nhom1.services.common.email.VerificationEmailEvent;
+import doan.cuoiky.nhom1.services.common.email.WelcomeEmailEvent;
 import doan.cuoiky.nhom1.services.common.jwt.JwtService;
 import doan.cuoiky.nhom1.services.common.otp.OTPService;
 import doan.cuoiky.nhom1.services.common.otp.OTPServiceImpl;
@@ -63,6 +65,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.MessageSource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -81,6 +84,7 @@ class AuthFacadeImplTest extends MockitoTestBase {
   @Mock GoogleAuthService googleAuthService;
   @Mock OTPService otpService;
   @Mock EmailService emailService;
+  @Mock ApplicationEventPublisher eventPublisher;
   @Spy UserMapper userMapper = Mappers.getMapper(UserMapper.class);
   @Spy JwtProperties jwtProperties = new JwtProperties();
   @InjectMocks AuthFacadeImpl facade;
@@ -128,7 +132,9 @@ class AuthFacadeImplTest extends MockitoTestBase {
       Token token = savedToken();
       assertThat(token.getType()).isEqualTo(TokenType.EMAIL_VERIFICATION);
       assertThat(token.getTokenValue()).isEqualTo("123456");
-      verify(emailService).sendVerificationEmail("moi@test.vn", "Nguoi Moi", "123456");
+      verify(eventPublisher)
+          .publishEvent(new VerificationEmailEvent("moi@test.vn", "Nguoi Moi", "123456"));
+      verifyNoInteractions(emailService);
     }
 
     @Test
@@ -172,7 +178,8 @@ class AuthFacadeImplTest extends MockitoTestBase {
       assertThat(data.getAccessToken()).isEqualTo("access");
       assertThat(data.getRefreshToken()).isNotBlank();
       verify(tokenRepository).revokeByTokenValue("123456");
-      verify(emailService).sendWelcomeEmail("a@test.vn", "User 1");
+      verify(eventPublisher).publishEvent(new WelcomeEmailEvent("a@test.vn", "User 1"));
+      verifyNoInteractions(emailService);
     }
 
     @Test
@@ -207,11 +214,12 @@ class AuthFacadeImplTest extends MockitoTestBase {
     void revokesOldTokenAndSendsNewOne() {
       user.setEmailVerified(false);
       when(userRepository.findByEmail("a@test.vn")).thenReturn(Optional.of(user));
+      when(otpService.generateOTP()).thenReturn("654321");
       facade.resendVerificationEmail(request);
       verify(tokenRepository)
           .revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
-      String newToken = savedToken().getTokenValue();
-      verify(emailService).sendVerificationEmail("a@test.vn", "User 1", newToken);
+      assertThat(savedToken().getTokenValue()).isEqualTo("654321");
+      verify(emailService).sendVerificationEmail("a@test.vn", "User 1", "654321");
     }
 
     @Test
