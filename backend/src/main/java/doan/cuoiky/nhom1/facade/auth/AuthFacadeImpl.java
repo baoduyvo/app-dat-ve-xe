@@ -15,6 +15,8 @@ import doan.cuoiky.nhom1.facade.BaseFacade;
 import doan.cuoiky.nhom1.services.auth.ForgotPasswordService;
 import doan.cuoiky.nhom1.services.auth.GoogleAuthService;
 import doan.cuoiky.nhom1.services.common.email.EmailService;
+import doan.cuoiky.nhom1.services.common.email.VerificationEmailEvent;
+import doan.cuoiky.nhom1.services.common.email.WelcomeEmailEvent;
 import doan.cuoiky.nhom1.services.common.jwt.JwtService;
 import doan.cuoiky.nhom1.services.common.otp.OTPService;
 import doan.cuoiky.nhom1.shared.constant.MessageConst;
@@ -31,6 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
@@ -65,6 +68,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
   private final OTPService otpService;
   private final EmailService emailService;
+  private final ApplicationEventPublisher eventPublisher;
 
   /** Register new user with email and phone number Both email and phone need verification */
   @Override
@@ -117,7 +121,8 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
     tokenRepository.save(emailVerificationToken);
 
-    emailService.sendVerificationEmail(user.getEmail(), user.getFullName(), otp);
+    eventPublisher.publishEvent(
+        new VerificationEmailEvent(user.getEmail(), user.getFullName(), otp));
 
     RegisterResponseDTO response = userMapper.toRegisterResponseDto(user);
 
@@ -165,7 +170,7 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
     VerifyEmailResponseDTO responseBuilder =
         userMapper.toVerifyEmailResponseDTO(accessToken, refreshToken);
 
-    emailService.sendWelcomeEmail(user.getEmail(), user.getFullName());
+    eventPublisher.publishEvent(new WelcomeEmailEvent(user.getEmail(), user.getFullName()));
 
     return BaseResponse.<VerifyEmailResponseDTO>builder()
         .status(HttpStatus.OK.value())
@@ -188,10 +193,10 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
 
     tokenRepository.revokeAllByUserUuidAndType(user.getUuid(), TokenType.EMAIL_VERIFICATION);
 
-    String emailToken = UUID.randomUUID().toString();
+    String otp = otpService.generateOTP();
     Token token =
         Token.builder()
-            .tokenValue(emailToken)
+            .tokenValue(otp)
             .type(TokenType.EMAIL_VERIFICATION)
             .expiresAt(Instant.now().plusMillis(TimeUnit.HOURS.toMillis(24)))
             .isRevoked(false)
@@ -199,7 +204,8 @@ public class AuthFacadeImpl extends BaseFacade implements AuthFacade {
             .build();
     tokenRepository.save(token);
 
-    emailService.sendVerificationEmail(user.getEmail(), user.getFullName(), emailToken);
+    // Khách đang chờ mã nên gửi trực tiếp: gửi lỗi thì báo ngay và mã cũ vẫn còn dùng được
+    emailService.sendVerificationEmail(user.getEmail(), user.getFullName(), otp);
 
     return BaseResponse.<Void>builder()
         .status(HttpStatus.OK.value())

@@ -51,7 +51,7 @@
 - [x] Số điện thoại không đủ 10 số hoặc không bắt đầu bằng 0 thì bị từ chối
 - [ ] Chưa đồng ý điều khoản thì không đăng ký được
 - [ ] Đăng ký lại bằng email chưa xác thực thì được gửi lại mã, mật khẩu đã lưu không bị ghi đè
-- [ ] Dịch vụ email bị lỗi thì tài khoản vẫn được tạo
+- [x] Dịch vụ email bị lỗi thì tài khoản vẫn được tạo
 - [ ] Vượt giới hạn đăng ký thì trả về HTTP 429
 - [ ] Mỗi lỗi nhập liệu hiển thị đúng ô bị sai, bằng tiếng Việt
 - [x] Tài khoản chưa xác thực quá 7 ngày bị xóa, tài khoản đã xác thực không bị ảnh hưởng

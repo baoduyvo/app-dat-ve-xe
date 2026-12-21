@@ -48,6 +48,10 @@ spring:
       mail:
         smtp:
           auth: true
+          # Mặc định JavaMail chờ mãi mãi khi máy chủ email không trả lời
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
           ssl:
             enable: true
 
