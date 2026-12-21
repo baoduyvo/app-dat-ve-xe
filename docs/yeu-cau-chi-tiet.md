@@ -54,7 +54,7 @@
 - [ ] Dịch vụ email bị lỗi thì tài khoản vẫn được tạo
 - [ ] Vượt giới hạn đăng ký thì trả về HTTP 429
 - [ ] Mỗi lỗi nhập liệu hiển thị đúng ô bị sai, bằng tiếng Việt
-- [ ] Tài khoản chưa xác thực quá 7 ngày bị xóa, tài khoản đã xác thực không bị ảnh hưởng
+- [x] Tài khoản chưa xác thực quá 7 ngày bị xóa, tài khoản đã xác thực không bị ảnh hưởng
 
 **Mở rộng (làm sau)**:
 - CAPTCHA khi phát hiện đăng ký hàng loạt
