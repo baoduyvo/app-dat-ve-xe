@@ -41,6 +41,12 @@ class RateLimitServiceTest extends MockitoTestBase {
   }
 
   @Test
+  void zeroCapacityAllowsNothing() {
+    assertThat(service.tryAcquire("a", 0, HOUR)).isEqualTo(3600);
+    assertThat(service.size()).isZero();
+  }
+
+  @Test
   void waitIsRoundedUp() {
     IntStream.range(0, 5).forEach(i -> call("a"));
     now = now.plus(HOUR).minusMillis(1);

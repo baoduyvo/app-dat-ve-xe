@@ -3,6 +3,8 @@ package doan.cuoiky.nhom1.controllers.auth;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -28,6 +30,7 @@ import doan.cuoiky.nhom1.dtos.request.auth.ResetPasswordRequestDTO;
 import doan.cuoiky.nhom1.dtos.request.auth.VerifyEmailRequestDTO;
 import doan.cuoiky.nhom1.facade.auth.AuthFacade;
 import doan.cuoiky.nhom1.services.auth.OAuthStateService;
+import doan.cuoiky.nhom1.services.auth.RegistrationGuard;
 import doan.cuoiky.nhom1.services.auth.oauth.OAuthProviderHandler;
 import doan.cuoiky.nhom1.shared.error.auth.AuthErrorCode;
 import doan.cuoiky.nhom1.shared.exception.BusinessException;
@@ -42,6 +45,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 class AuthControllerTest extends ControllerTestBase {
   @Mock AuthFacade authFacade;
+  @Mock RegistrationGuard registrationGuard;
   @Mock OAuthProviderHandler googleHandler;
   private final OAuthStateService stateService = new OAuthStateService();
 
@@ -55,6 +59,7 @@ class AuthControllerTest extends ControllerTestBase {
     urls.setBackend("http://back.test");
     return new AuthController(
         authFacade,
+        registrationGuard,
         jwt,
         stateService,
         new CookieProperties(),
@@ -73,6 +78,23 @@ class AuthControllerTest extends ControllerTestBase {
                  "fullName":"An","phoneNumber":"0900000001"}
                 """))
         .andExpect(status().isCreated());
+  }
+
+  @Test
+  void registerStopsWhenCaptchaIsRequired() throws Exception {
+    doThrow(new BusinessException(AuthErrorCode.CAPTCHA_REQUIRED.get()))
+        .when(registrationGuard)
+        .check(any(), eq("tok"));
+    mvc.perform(
+            json(
+                post("/api/v1/auth/register"),
+                """
+                {"email":"a@test.vn","password":"Matkhau123","confirmPassword":"Matkhau123",
+                 "fullName":"An","phoneNumber":"0900000001","captchaToken":"tok"}
+                """))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.errorCode").value("AUTH.040"));
+    verifyNoInteractions(authFacade);
   }
 
   @Test

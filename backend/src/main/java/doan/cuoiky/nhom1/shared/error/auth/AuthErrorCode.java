@@ -50,6 +50,13 @@ public enum AuthErrorCode {
   AUTH_INVALID("AUTH.031", HttpStatus.BAD_REQUEST, "Invalid authentication"),
 
   AUTH_INVALID_OLD_PASSWORD("AUTH.032", HttpStatus.BAD_REQUEST, "Invalid old password"),
+
+  // ===================== CAPTCHA =====================
+  CAPTCHA_REQUIRED("AUTH.040", HttpStatus.FORBIDDEN, "Captcha is required"),
+
+  CAPTCHA_INVALID("AUTH.041", HttpStatus.BAD_REQUEST, "Captcha is invalid or expired"),
+
+  CAPTCHA_UNAVAILABLE("AUTH.042", HttpStatus.SERVICE_UNAVAILABLE, "Captcha service is unavailable"),
   ;
 
   private final AbstractErrorCode delegate;

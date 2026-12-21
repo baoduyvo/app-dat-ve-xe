@@ -36,6 +36,7 @@
 - Email đã đăng ký nhưng chưa xác thực: không tạo tài khoản mới, app chuyển sang màn hình nhập mã và cho gửi lại mã (theo FR-CUS-011)
 - Gửi email chạy nền: gửi lỗi không làm hỏng việc đăng ký, khách bấm gửi lại mã được
 - Giới hạn đăng ký: tối đa 5 lần/giờ cho mỗi IP
+- Phát hiện đăng ký hàng loạt thì yêu cầu CAPTCHA (Cloudflare Turnstile): quá 2 lần/giờ từ một IP, hoặc quá 30 lần/10 phút trên cả hệ thống
 - Tài khoản không xác thực sau 7 ngày bị xóa tự động
 - Báo lỗi bằng tiếng Việt, theo từng ô nhập
 
@@ -53,11 +54,12 @@
 - [ ] Đăng ký lại bằng email chưa xác thực thì được gửi lại mã, mật khẩu đã lưu không bị ghi đè
 - [x] Dịch vụ email bị lỗi thì tài khoản vẫn được tạo
 - [x] Vượt giới hạn đăng ký thì trả về HTTP 429
+- [x] Đăng ký hàng loạt mà không có CAPTCHA hợp lệ thì bị từ chối
+- [ ] App hiện CAPTCHA khi API trả về lỗi `AUTH.040`
 - [ ] Mỗi lỗi nhập liệu hiển thị đúng ô bị sai, bằng tiếng Việt
 - [x] Tài khoản chưa xác thực quá 7 ngày bị xóa, tài khoản đã xác thực không bị ảnh hưởng
 
 **Mở rộng (làm sau)**:
-- CAPTCHA khi phát hiện đăng ký hàng loạt
 - Mã giới thiệu và điểm thưởng cho thành viên mới
 
 ---

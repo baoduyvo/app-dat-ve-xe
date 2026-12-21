@@ -30,6 +30,9 @@ public class RateLimitService {
    * @return 0 nếu được phép, ngược lại là số giây phải chờ
    */
   public long tryAcquire(String key, int capacity, Duration window) {
+    if (capacity <= 0) {
+      return window.toSeconds();
+    }
     AtomicLong waitSeconds = new AtomicLong();
     callsByKey.compute(
         key,
