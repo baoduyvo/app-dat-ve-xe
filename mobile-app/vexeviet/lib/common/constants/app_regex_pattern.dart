@@ -8,5 +8,5 @@ class AppRegexPattern {
 
   static final url = RegExp(r'^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$');
 
-  static final phone = RegExp(r'^\d{10,15}$');
+  static final phone = RegExp(r'^0\d{9}$');
 }
